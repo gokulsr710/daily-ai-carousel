@@ -1,6 +1,6 @@
 anthropic==2.20.0
 feedparser==6.0.14
-font-hanken-grotesk==0.0.2
+font-source-serif-pro==0.0.1
 pillow==13.0.0
 pydantic==2.14.4
 requests==2.34.2
