@@ -32,26 +32,21 @@ To run without your PC, get a key at https://platform.claude.com, save it as the
 
 ### 3. Get an Instagram token
 
-1. At https://developers.facebook.com/apps create an app and add the **Instagram** product.
-2. Open **Instagram > API setup with Instagram business login**.
-3. Add your Business or Creator account. If Meta asks for a tester role, accept the invitation in
-   Instagram's settings under website permissions / apps and websites.
-4. Click **Generate token** next to the account, log in, and copy the token.
+1. At https://developers.facebook.com/apps create an app with the use case **Manage messaging &
+   content on Instagram**, and connect it to a business portfolio.
+2. Open **Use cases > Customize > API setup with Unified login**.
+3. Under step 1, create a configuration. Its preview shows when tokens expire.
+4. Under step 2, add your Business or Creator account as an **Instagram Tester**. Accept the invitation
+   on Instagram's website, in the settings under website permissions / apps and websites.
+5. Click **Generate token**, log in, and copy the token. Meta shows it only once.
 
-The app needs the `instagram_business_basic` and `instagram_business_content_publish` permissions.
-Posting to your own account does not need Meta's App Review.
+The token needs the `instagram_basic` and `instagram_content_publish` permissions.
 
-### 4. Save the secrets
+### 4. Save the token
 
-In **Settings > Secrets and variables > Actions**, add:
-
-| Name | Value |
-|---|---|
-| `INSTAGRAM_TOKEN` | the token from step 3 |
-| `SECRETS_PAT` | a GitHub fine-grained token for this repository only, with **Secrets: read and write** |
-
-The Instagram token lasts 60 days. `SECRETS_PAT` lets the third workflow renew it twice a month. When
-the GitHub token itself expires, create a new one; GitHub emails you if a renewal fails.
+In **Settings > Secrets and variables > Actions**, add a secret named `INSTAGRAM_TOKEN` with the token
+from step 3. If posting ever fails because the token expired or was revoked, generate a new one and
+replace it here.
 
 ### 5. Make it yours and test
 

@@ -77,10 +77,10 @@ class FakeInstagram:
     def request(self, method, url, headers, timeout, params=None, data=None):
         path = url.split("/v27.0/")[1]
         self.calls.append((method, path, params or data))
-        if path == "me/media":
+        if path == "77/media" and method == "GET":
             result = {"data": [{"id": "old", "caption": c, "permalink": "p"} for c in self.captions]}
-        elif path == "me":
-            result = {"user_id": "77"}
+        elif path == "me/assigned_instagram_accounts":
+            result = {"data": [{"id": "66", "username": "other"}, {"id": "77", "username": "mine"}]}
         elif method == "POST":
             result = {"id": f"c{len(self.calls)}"}
         else:
@@ -98,8 +98,8 @@ class FakeInstagram:
         return [c for c in self.calls if c[1].endswith("media_publish")]
 
 
-def client(session):
-    return Instagram("token", "v27.0", session, sleep=lambda _: None)
+def client(session, handle="@mine"):
+    return Instagram("token", "v27.0", handle, session, sleep=lambda _: None)
 
 
 def test_publish_order():
@@ -108,7 +108,14 @@ def test_publish_order():
     posts = [c for c in session.calls if c[0] == "POST"]
     assert [p[2].get("image_url") for p in posts] == ["u1", "u2", None, None]
     assert posts[2][2]["media_type"] == "CAROUSEL" and posts[2][2]["children"].count(",") == 1
-    assert len(session.published()) == 1
+    assert [p[1] for p in session.published()] == ["77/media_publish"]
+
+
+def test_never_posts_to_a_different_account():
+    session = FakeInstagram()
+    with pytest.raises(InstagramError, match="does not cover @missing"):
+        client(session, "@missing").publish(["u"], ["a"], "cap", True)
+    assert all(c[0] == "GET" for c in session.calls)
 
 
 def test_never_posts_twice():
