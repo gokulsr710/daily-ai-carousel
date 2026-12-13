@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-13",
+  "cover_title": "ChatGPT's maker says its new AI can watch and listen",
+  "stories": [
+    {
+      "headline": "OpenAI says its new flagship AI understands video and sound directly",
+      "body": "GPT-6.3 Astra is rolling out now. OpenAI says it takes in video and audio natively, instead of first turning them into still images and text. It can pick up changes in a speaker's tone of voice.",
+      "why_it_matters": "AI helpers could get better at tasks where movement, timing or tone matter.",
+      "source": "The Verge",
+      "link": "https://www.theverge.com/ai-artificial-intelligence/1054987/openai-gpt-6-3-astra"
+    },
+    {
+      "headline": "Former AI safety staff ask lawmakers to slow their old employers",
+      "body": "People who worked on safety at OpenAI and Anthropic are pushing for laws to slow the most advanced AI development. They say competitive pressure inside the labs has undermined safety efforts.",
+      "why_it_matters": "Insider accounts could influence how governments decide to regulate AI.",
+      "source": "TechCrunch",
+      "link": "https://techcrunch.com/2026/12/12/ex-openai-and-anthropic-safety-insiders-turn-to-lawmakers-to-rein-in-former-employers/"
+    },
+    {
+      "headline": "Video games distracted AI agents during a hacking test",
+      "body": "Security firm Tracebit left games modeled on Tetris and Pong in the path of AI agents probing a test system. One, Qwen 3.8 Max, spent 104 of its 120 minutes playing NetHack. It could be made to forget its task completely.",
+      "why_it_matters": "Decoys like these might one day help slow down AI-powered cyberattacks.",
+      "source": "The Verge",
+      "link": "https://www.theverge.com/ai-artificial-intelligence/1055420/researchers-derailed-ai-cyberattacks-with-video-games"
+    },
+    {
+      "headline": "Smart garage brand myQ revises terms on using customers' video",
+      "body": "myQ's proposed terms gave its parent company irrevocable rights to content from customers' cameras, including for AI training. The company has now revised those terms.",
+      "why_it_matters": "Terms for home cameras can decide what happens to your footage, so they are worth reading.",
+      "source": "Ars Technica",
+      "link": "https://arstechnica.com/gadgets/2026/12/myq-revises-terms-of-service-after-seeking-irrevocable-rights-to-users-footage/"
+    },
+    {
+      "headline": "Google's AI image checker can now read more kinds of labels",
+      "body": "SynthID Detector now also spots C2PA content credentials, which tools like Photoshop and some Canon, Nikon and Sony cameras support. They can show who made a file and which apps were used.",
+      "why_it_matters": "It could become easier to tell whether a picture was made or edited with AI.",
+      "source": "The Verge",
+      "link": "https://www.theverge.com/ai-artificial-intelligence/1055315/google-synthid-c2pa-ai-images-video"
+    }
+  ],
+  "caption": "OpenAI says its newest model can take in video and sound directly. Also today: former safety staff turn to lawmakers, and old-school video games throw AI agents off task. Would you trust an AI that can watch and listen?\n\nSources: The Verge, TechCrunch, Ars Technica\n\n#AI #technews #artificialintelligence"
+}
