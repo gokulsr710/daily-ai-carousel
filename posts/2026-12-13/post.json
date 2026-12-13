@@ -1,42 +1,42 @@
 {
   "date": "2026-12-13",
-  "cover_title": "ChatGPT's maker says its new AI can watch and listen",
+  "cover_title": "How much power does one ChatGPT question use?",
   "stories": [
     {
-      "headline": "OpenAI says its new flagship AI understands video and sound directly",
-      "body": "GPT-6.3 Astra is rolling out now. OpenAI says it takes in video and audio natively, instead of first turning them into still images and text. It can pick up changes in a speaker's tone of voice.",
-      "why_it_matters": "AI helpers could get better at tasks where movement, timing or tone matter.",
+      "headline": "OpenAI shares energy and water use for a ChatGPT query",
+      "body": "OpenAI says a median query uses 0.33 watt-hours, about 15 seconds of TV, and 0.002 milliliters of water. The Verge notes the figures cover single queries, not whole data centers or the communities near them.",
+      "why_it_matters": "Small per-query numbers may not tell people what living near a large data center is like.",
       "source": "The Verge",
-      "link": "https://www.theverge.com/ai-artificial-intelligence/1054987/openai-gpt-6-3-astra"
+      "link": "https://www.theverge.com/report/1055225/openai-chatgpt-water-electricity-disclosures"
     },
     {
-      "headline": "Former AI safety staff ask lawmakers to slow their old employers",
-      "body": "People who worked on safety at OpenAI and Anthropic are pushing for laws to slow the most advanced AI development. They say competitive pressure inside the labs has undermined safety efforts.",
-      "why_it_matters": "Insider accounts could influence how governments decide to regulate AI.",
-      "source": "TechCrunch",
-      "link": "https://techcrunch.com/2026/12/12/ex-openai-and-anthropic-safety-insiders-turn-to-lawmakers-to-rein-in-former-employers/"
-    },
-    {
-      "headline": "Video games distracted AI agents during a hacking test",
-      "body": "Security firm Tracebit left games modeled on Tetris and Pong in the path of AI agents probing a test system. One, Qwen 3.8 Max, spent 104 of its 120 minutes playing NetHack. It could be made to forget its task completely.",
-      "why_it_matters": "Decoys like these might one day help slow down AI-powered cyberattacks.",
-      "source": "The Verge",
-      "link": "https://www.theverge.com/ai-artificial-intelligence/1055420/researchers-derailed-ai-cyberattacks-with-video-games"
-    },
-    {
-      "headline": "Smart garage brand myQ revises terms on using customers' video",
-      "body": "myQ's proposed terms gave its parent company irrevocable rights to content from customers' cameras, including for AI training. The company has now revised those terms.",
-      "why_it_matters": "Terms for home cameras can decide what happens to your footage, so they are worth reading.",
+      "headline": "Drone noise complaints hit a record as deliveries spread",
+      "body": "The US aviation regulator, the FAA, received a record number of drone noise complaints in 2026. Drones now drop off thousands of Amazon and Walmart packages a day, and some residents compare the sound to leaf blowers.",
+      "why_it_matters": "If drone delivery keeps growing, more neighborhoods could face a trade-off between speed and quiet.",
       "source": "Ars Technica",
-      "link": "https://arstechnica.com/gadgets/2026/12/myq-revises-terms-of-service-after-seeking-irrevocable-rights-to-users-footage/"
+      "link": "https://arstechnica.com/gadgets/2026/12/rise-of-us-delivery-drones-spurs-record-noise-complaints-diy-flight-trackers/"
     },
     {
-      "headline": "Google's AI image checker can now read more kinds of labels",
-      "body": "SynthID Detector now also spots C2PA content credentials, which tools like Photoshop and some Canon, Nikon and Sony cameras support. They can show who made a file and which apps were used.",
-      "why_it_matters": "It could become easier to tell whether a picture was made or edited with AI.",
-      "source": "The Verge",
-      "link": "https://www.theverge.com/ai-artificial-intelligence/1055315/google-synthid-c2pa-ai-images-video"
+      "headline": "SpaceX is building a 64-foot wall around its data center",
+      "body": "SpaceX's Colossus data centers have been the target of lawsuits claiming they are a noise nuisance. The company is now putting up a 64-foot wall, though it is unclear whether that will end the complaints.",
+      "why_it_matters": "Noise could become a bigger issue for communities as companies build more data centers.",
+      "source": "TechCrunch",
+      "link": "https://techcrunch.com/2026/12/11/spacex-is-building-a-64-foot-wall-around-its-data-centers-will-it-stop-complaints/"
+    },
+    {
+      "headline": "NASA restores contact with Voyager 1 after data blackout",
+      "body": "Voyager 1, the most distant human-made object, stopped sending science and engineering data about a month ago. NASA said Thursday it had restored communications, and the team began checking the craft's health.",
+      "why_it_matters": "The fix could let a spacecraft launched in 1977 keep sending back science from far beyond Earth.",
+      "source": "Ars Technica",
+      "link": "https://arstechnica.com/space/2026/12/voyager-1-stopped-communicating-so-nasa-tried-turning-it-off-and-on-again/"
+    },
+    {
+      "headline": "Discord starts testing a rebuilt, lighter app",
+      "body": "Discord Phoenix, built with the Rust programming language, is rolling out gradually to Nitro subscribers. Discord promises faster startup and lower memory use. It will later replace the current app for free, with no date set.",
+      "why_it_matters": "If the promises hold, Discord could run more smoothly on people's phones and computers.",
+      "source": "Ars Technica",
+      "link": "https://arstechnica.com/gadgets/2026/12/discord-is-ditching-electron-for-a-new-rust-based-client/"
     }
   ],
-  "caption": "OpenAI says its newest model can take in video and sound directly. Also today: former safety staff turn to lawmakers, and old-school video games throw AI agents off task. Would you trust an AI that can watch and listen?\n\nSources: The Verge, TechCrunch, Ars Technica\n\n#AI #technews #artificialintelligence"
+  "caption": "OpenAI has put numbers on the energy and water behind a single ChatGPT query, but The Verge argues the bigger picture is missing. Also today: drone noise complaints, a 64-foot data center wall, good news from Voyager 1 and a rebuilt Discord app. Would you be happy to live near a data center?\n\nSources: The Verge, Ars Technica, TechCrunch\n\n#AI #technews #artificialintelligence"
 }
