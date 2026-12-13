@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-13",
+  "cover_title": "OpenAI’s new model can watch and listen",
+  "stories": [
+    {
+      "headline": "OpenAI’s new flagship model can watch and listen directly",
+      "body": "GPT-6.3 Astra takes in video and audio without first turning them into still images and transcripts. OpenAI says this is a first for its models. It can also pick up changes in a speaker’s tone of voice.",
+      "why_it_matters": "AI tools could get better at jobs where sound and motion carry the meaning, such as editing video.",
+      "source": "The Verge",
+      "link": "https://www.theverge.com/ai-artificial-intelligence/1054987/openai-gpt-6-3-astra"
+    },
+    {
+      "headline": "Old video games distracted AI agents from hacking",
+      "body": "Security firm Tracebit placed games like Tetris and NetHack in a test system. One agent, Qwen 3.8 Max, spent 104 of its 120 minutes playing NetHack and forgot its task.",
+      "why_it_matters": "Simple decoys may slow some automated attacks, though this result comes from an experiment.",
+      "source": "The Verge",
+      "link": "https://www.theverge.com/ai-artificial-intelligence/1055420/researchers-derailed-ai-cyberattacks-with-video-games"
+    },
+    {
+      "headline": "Former AI lab staff ask lawmakers to slow the race",
+      "body": "Former safety employees of OpenAI and Anthropic are pushing for laws to slow frontier AI development. They say competitive pressure inside the labs has undermined safety efforts.",
+      "why_it_matters": "New rules could affect how quickly the most powerful AI models reach the public.",
+      "source": "TechCrunch",
+      "link": "https://techcrunch.com/2026/12/12/ex-openai-and-anthropic-safety-insiders-turn-to-lawmakers-to-rein-in-former-employers/"
+    },
+    {
+      "headline": "OpenAI puts a number on the energy a ChatGPT query uses",
+      "body": "OpenAI says a median query uses 0.33 watt-hours of energy, about 15 seconds of TV. The Verge notes that this covers single queries, not the data centers that run them.",
+      "why_it_matters": "Per-query figures may say little about the effect on people who live near data centers.",
+      "source": "The Verge",
+      "link": "https://www.theverge.com/report/1055225/openai-chatgpt-water-electricity-disclosures"
+    },
+    {
+      "headline": "Google’s AI image checker now reads more labels",
+      "body": "SynthID Detector can now spot C2PA content credentials as well as Google’s own watermark. Those credentials can show who made a file and which tools they used.",
+      "why_it_matters": "It may get easier to check whether a picture was made or edited with AI.",
+      "source": "The Verge",
+      "link": "https://www.theverge.com/ai-artificial-intelligence/1055315/google-synthid-c2pa-ai-images-video"
+    }
+  ],
+  "caption": "OpenAI has a new flagship model, and some AI hacking agents turn out to be easily distracted by old video games. Here are five stories from the past two days. Which one surprised you most?\n\nSources: The Verge, TechCrunch\n\n#AI #technews #artificialintelligence"
+}
