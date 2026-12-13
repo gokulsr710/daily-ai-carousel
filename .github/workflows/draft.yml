@@ -1,7 +1,9 @@
-name: 1. Make today's draft
+name: 1. Open approval request
+# Runs when the Claude app uploads a draft. "Run workflow" instead writes the draft here through
+# the Claude API, which needs the ANTHROPIC_API_KEY secret.
 on:
-  schedule:
-    - cron: "30 2 * * *" # 02:30 UTC = 8:00 AM India time
+  push:
+    branches: ["draft/**"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -13,6 +15,7 @@ jobs:
     timeout-minutes: 20
     env:
       GH_TOKEN: ${{ github.token }}
+      BASE: ${{ github.event.repository.default_branch }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -20,23 +23,28 @@ jobs:
           python-version: "3.14"
           cache: pip
       - run: pip install -r requirements.txt
-      - name: Fetch news, write and draw slides
+      - name: Write and upload a draft through the Claude API
+        if: github.event_name != 'push'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: python bot.py draft
-      - name: Open the approval request
         run: |
+          python bot.py draft
           DAY=$(git status --porcelain -uall posts | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' | head -1)
-          if [ -z "$DAY" ]; then echo "Nothing new to review."; exit 0; fi
-          BRANCH="draft/$DAY-${{ github.run_id }}-${{ github.run_attempt }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch -c "$BRANCH"
+          git switch -c "draft/$DAY-${{ github.run_id }}-${{ github.run_attempt }}"
           git add posts
           git commit -m "Draft for $DAY"
-          git push origin "$BRANCH"
+          git push origin HEAD
+      - name: Open the approval request
+        run: |
+          BRANCH=$(git branch --show-current)
+          DAY=$(echo "$BRANCH" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}')
           python bot.py review "$DAY" "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$(git rev-parse HEAD)" > "$RUNNER_TEMP/body.md"
+          if [ "$(gh pr list --head "$BRANCH" --state all --json number --jq length)" != 0 ]; then
+            echo "This draft already has an approval request."; exit 0
+          fi
           gh pr list --state open --json number,headRefName \
             --jq '.[] | select(.headRefName | startswith("draft/")) | .number' |
             while read -r OLD; do gh pr close "$OLD" --comment "Replaced by a newer draft."; done
-          gh pr create --base "$GITHUB_REF_NAME" --head "$BRANCH" --title "Instagram post for $DAY" --body-file "$RUNNER_TEMP/body.md"
+          gh pr create --base "$BASE" --head "$BRANCH" --title "Instagram post for $DAY" --body-file "$RUNNER_TEMP/body.md"

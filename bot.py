@@ -1,4 +1,9 @@
-"""Daily carousel bot. Commands: draft, render DATE, publish DATE, refresh-token."""
+"""Daily carousel bot.
+
+Written by the Claude app:  brief, then assemble, then submit
+Written through the API:    draft
+Used by GitHub:             render DATE, review DATE URL, publish DATE URL, refresh-token
+"""
 import json
 import os
 import subprocess
@@ -10,9 +15,10 @@ from zoneinfo import ZoneInfo
 from instagram import Instagram, refresh_token
 from news import collect
 from render import alt_texts, render
-from writer import write
+from writer import SYSTEM, Draft, build_post, listing, write
 
 CONFIG = json.loads(Path("config.json").read_text("utf-8"))
+WORK = Path(".work")
 
 
 def load(day):
@@ -25,15 +31,64 @@ def save(path, data):
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", "utf-8")
 
 
-def draft():
+def git(*args):
+    subprocess.run(["git", *args], check=True)
+
+
+def save_draft(content):
     day = datetime.now(ZoneInfo(CONFIG["timezone"])).date().isoformat()
+    folder = Path("posts", day)
+    folder.mkdir(parents=True, exist_ok=True)
+    post = {"date": day, **content}
+    render(post, CONFIG, folder)
+    save(folder / "post.json", post)
+    print(f"Draft saved in {folder}")
+    return day
+
+
+def draft():
     items = collect(CONFIG)
     print(f"Found {len(items)} recent stories.")
-    post = {"date": day, **write(items, CONFIG)}
-    folder = Path("posts", day)
-    save(folder / "post.json", post)
-    render(post, CONFIG, folder)
-    print(f"Draft saved in {folder}")
+    save_draft(write(items, CONFIG))
+
+
+def brief():
+    """Print the writing instructions and today's stories for the Claude app."""
+    git("switch", "--quiet", "main")
+    git("pull", "--quiet", "--ff-only")
+    items = collect(CONFIG)
+    stories = listing(items, CONFIG)
+    (WORK / "draft.json").unlink(missing_ok=True)
+    (WORK / "day.txt").unlink(missing_ok=True)
+    save(WORK / "items.json", items)
+    print(SYSTEM.format(count=CONFIG["stories_per_post"]))
+    print("\nWrite the result to .work/draft.json as JSON matching this schema:")
+    print(json.dumps(Draft.model_json_schema()))
+    print("\nFeed items:")
+    for story in stories:
+        print(json.dumps(story, ensure_ascii=False))
+
+
+def assemble():
+    """Check .work/draft.json and draw the slides."""
+    items = json.loads((WORK / "items.json").read_text("utf-8"))
+    written = Draft.model_validate_json((WORK / "draft.json").read_text("utf-8"))
+    (WORK / "day.txt").write_text(save_draft(build_post(written, items, CONFIG)), "utf-8")
+
+
+def submit():
+    """Upload the draft on its own branch. GitHub then opens the approval request."""
+    day = (WORK / "day.txt").read_text("utf-8")
+    branch = f"draft/{day}-{datetime.now():%H%M%S}"
+    git("switch", "--quiet", "-c", branch)
+    try:
+        git("add", f"posts/{day}")
+        git("commit", "--quiet", "-m", f"Draft for {day}")
+        git("push", "--quiet", "origin", branch)
+    finally:
+        git("switch", "--quiet", "main")
+    (WORK / "day.txt").unlink()
+    print(f"Uploaded {branch}. GitHub will open the approval request in a minute or two.")
 
 
 def review_text(day, image_base):
@@ -73,6 +128,12 @@ def main(args):
     match args:
         case ["draft"]:
             draft()
+        case ["brief"]:
+            brief()
+        case ["assemble"]:
+            assemble()
+        case ["submit"]:
+            submit()
         case ["render", day]:
             render(load(day), CONFIG, Path("posts", day))
         case ["review", day, base]:

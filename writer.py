@@ -47,13 +47,17 @@ hashtags and no links; those are added later.
 No emoji."""
 
 
-def write(items, config, client=None):
+def listing(items, config):
     count = config["stories_per_post"]
     if len(items) < count:
         raise SystemExit(f"Only {len(items)} new stories found; {count} are needed. No draft today.")
+    return [{"item": n, **{k: i[k] for k in ("source", "title", "summary", "age_hours")}}
+            for n, i in enumerate(items)]
+
+
+def write(items, config, client=None):
+    stories = listing(items, config)
     client = client or anthropic.Anthropic()
-    listing = [{"item": n, **{k: i[k] for k in ("source", "title", "summary", "age_hours")}}
-               for n, i in enumerate(items)]
     with client.beta.messages.stream(
         model=config["model"],
         max_tokens=32000,
@@ -61,8 +65,8 @@ def write(items, config, client=None):
         output_format=Draft,
         betas=["server-side-fallback-2026-07-01"],
         fallbacks="default",
-        system=SYSTEM.format(count=count),
-        messages=[{"role": "user", "content": json.dumps(listing, ensure_ascii=False)}],
+        system=SYSTEM.format(count=config["stories_per_post"]),
+        messages=[{"role": "user", "content": json.dumps(stories, ensure_ascii=False)}],
     ) as stream:
         response = stream.get_final_message()
     if response.stop_reason != "end_turn" or response.parsed_output is None:
