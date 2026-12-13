@@ -17,8 +17,8 @@ Create a **public** repository and push this folder to it. It must be public bec
 downloads the slide images from a public web address. Your keys are not in the files; they go in
 GitHub's encrypted secrets (step 4). Drafts will be visible to anyone who finds the repository.
 
-In the repository, open **Settings > Actions > General > Workflow permissions**. Choose
-**Read and write permissions** and tick **Allow GitHub Actions to create and approve pull requests**.
+In the repository, open **Settings > Actions > General > Workflow permissions**, tick **Allow GitHub
+Actions to create and approve pull requests**, and save. The read-only default can stay as it is.
 
 ### 2. Get a Claude API key
 
