@@ -1,0 +1,135 @@
+import json
+
+import anthropic
+import httpx2
+import pytest
+
+import bot
+from instagram import Instagram, InstagramError
+from news import parse_feed
+from render import render
+from writer import Draft, build_post, write
+
+CONFIG = {**bot.CONFIG, "stories_per_post": 5}
+ITEMS = [{"source": "S", "title": f"t{n}", "summary": "x", "link": f"https://e.com/{n}", "age_hours": 1}
+         for n in range(6)]
+
+
+def draft(picks=range(5), **over):
+    story = {"headline": "H" * 8, "body": "Body text.", "why_it_matters": "Reason.", **over}
+    return {"cover_title": "Cover", "caption": "Hello.", "stories": [{"item": n, **story} for n in picks]}
+
+
+def test_feed_keeps_only_recent_items_and_strips_html():
+    raw = b"""<rss version="2.0"><channel>
+      <item><title>New &amp;amp; good</title><link>https://e.com/a</link>
+        <description>&lt;p&gt;Hi&lt;/p&gt;</description><pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate></item>
+      <item><title>Old</title><link>https://e.com/b</link><pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate></item>
+    </channel></rss>"""
+    items = parse_feed(raw, "S", 1797120000 + 3600, 48)
+    assert [(i["title"], i["summary"]) for i in items] == [("New & good", "Hi")]
+
+
+def fake_claude(result, stop="end_turn"):
+    sent = []
+
+    def handler(request):
+        sent.append(json.loads(request.content))
+        events = [
+            {"type": "message_start", "message": {"id": "m", "type": "message", "role": "assistant",
+             "model": "claude-opus-5-5", "content": [], "stop_reason": None, "stop_sequence": None,
+             "usage": {"input_tokens": 1, "output_tokens": 1}}},
+            {"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}},
+            {"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": json.dumps(result)}},
+            {"type": "content_block_stop", "index": 0},
+            {"type": "message_delta", "delta": {"stop_reason": stop, "stop_sequence": None},
+             "usage": {"output_tokens": 5}},
+            {"type": "message_stop"}]
+        body = "".join(f"event: {e['type']}\ndata: {json.dumps(e)}\n\n" for e in events)
+        return httpx2.Response(200, headers={"content-type": "text/event-stream"}, content=body)
+
+    http = httpx2.Client(transport=httpx2.MockTransport(handler))
+    return anthropic.Anthropic(api_key="test", http_client=http), sent
+
+
+def test_writer_request_and_post():
+    client, sent = fake_claude(draft())
+    post = write(ITEMS, CONFIG, client)
+    assert post["stories"][2]["link"] == "https://e.com/2"
+    assert "#AI" in post["caption"] and "Sources: S" in post["caption"]
+    assert sent[0]["output_config"]["format"]["type"] == "json_schema"
+    assert sent[0]["output_config"]["effort"] == "medium"
+    assert sent[0]["fallbacks"] == "default"
+
+
+@pytest.mark.parametrize("picks", [[0, 0, 1, 2, 3], [0, 1, 2, 3, 99], [0, 1]])
+def test_bad_story_picks_are_refused(picks):
+    with pytest.raises(SystemExit):
+        build_post(Draft(**draft(picks)), ITEMS, CONFIG)
+
+
+class FakeInstagram:
+    """Stands in for requests.Session."""
+
+    def __init__(self, captions=(), status="FINISHED"):
+        self.captions, self.status, self.calls = captions, status, []
+
+    def request(self, method, url, headers, timeout, params=None, data=None):
+        path = url.split("/v27.0/")[1]
+        self.calls.append((method, path, params or data))
+        if path == "me/media":
+            result = {"data": [{"id": "old", "caption": c, "permalink": "p"} for c in self.captions]}
+        elif path == "me":
+            result = {"user_id": "77"}
+        elif method == "POST":
+            result = {"id": f"c{len(self.calls)}"}
+        else:
+            result = {"status_code": self.status, "permalink": "https://instagram.com/p/x", "id": path}
+
+        class Response:
+            status_code = 200
+
+            @staticmethod
+            def json():
+                return result
+        return Response
+
+    def published(self):
+        return [c for c in self.calls if c[1].endswith("media_publish")]
+
+
+def client(session):
+    return Instagram("token", "v27.0", session, sleep=lambda _: None)
+
+
+def test_publish_order():
+    session = FakeInstagram()
+    client(session).publish(["u1", "u2"], ["a1", "a2"], "cap", True)
+    posts = [c for c in session.calls if c[0] == "POST"]
+    assert [p[2].get("image_url") for p in posts] == ["u1", "u2", None, None]
+    assert posts[2][2]["media_type"] == "CAROUSEL" and posts[2][2]["children"].count(",") == 1
+    assert len(session.published()) == 1
+
+
+def test_never_posts_twice():
+    session = FakeInstagram(captions=["cap\n\n#AI"])
+    assert client(session).publish(["u"], ["a"], "cap #AI", True)["id"] == "old"
+    assert not session.published()
+
+
+def test_rejected_media_is_not_published():
+    session = FakeInstagram(status="ERROR")
+    with pytest.raises(InstagramError):
+        client(session).publish(["u"], ["a"], "cap", True)
+    assert not session.published()
+
+
+def test_longest_allowed_text_fits_and_overlong_is_refused(tmp_path):
+    words = "considerable performance improvements "
+    post = build_post(Draft(**draft(headline=(words * 9)[:70], body=(words * 9)[:230],
+                                    why_it_matters=(words * 9)[:130])), ITEMS, CONFIG)
+    post |= {"date": "2026-12-13", "cover_title": (words * 9)[:60]}
+    assert len(render(post, CONFIG, tmp_path)) == 7
+    post["stories"][0]["body"] = words * 40
+    with pytest.raises(ValueError):
+        render(post, CONFIG, tmp_path)

@@ -1,0 +1,51 @@
+name: 2. Post approved draft to Instagram
+on:
+  pull_request:
+    types: [closed]
+  workflow_dispatch:
+    inputs:
+      day:
+        description: Date of a merged draft to retry (YYYY-MM-DD)
+        required: true
+permissions:
+  contents: write
+concurrency: publish
+jobs:
+  publish:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.merged &&
+       startsWith(github.event.pull_request.head.ref, 'draft/') &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      REF: ${{ github.event.pull_request.head.ref }}
+      INPUT_DAY: ${{ inputs.day }}
+      BASE: ${{ github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Redraw slides in case the wording was edited
+        run: |
+          DAY="${INPUT_DAY:-$(echo "$REF" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}')}"
+          echo "DAY=$DAY" >> "$GITHUB_ENV"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python bot.py render "$DAY"
+          git add posts
+          git diff --cached --quiet || { git commit -m "Redraw slides for $DAY"; git push origin "HEAD:$BASE"; }
+      - name: Post to Instagram
+        env:
+          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+        run: python bot.py publish "$DAY" "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$(git rev-parse HEAD)"
+      - name: Record that it was posted
+        run: |
+          git add published
+          git diff --cached --quiet || { git commit -m "Published $DAY"; git pull --rebase origin "$BASE"; git push origin "HEAD:$BASE"; }
