@@ -2,7 +2,7 @@
 
 Written by the Claude app:  brief, then assemble, then submit
 Written through the API:    draft
-Used by GitHub:             render DATE, review DATE URL, publish DATE URL, refresh-token
+Used by GitHub:             render DATE, review DATE URL, publish DATE URL
 """
 import json
 import os
@@ -13,7 +13,7 @@ from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from instagram import Instagram, refresh_token
+from instagram import Instagram
 from news import collect
 from render import alt_texts, render
 from writer import SYSTEM, Draft, build_post, listing, write
@@ -119,17 +119,10 @@ def publish(day, image_base):
     post = load(day)
     alts = alt_texts(post)
     urls = [f"{image_base}/posts/{day}/{n}.jpg" for n in range(1, len(alts) + 1)]
-    client = Instagram(os.environ["INSTAGRAM_TOKEN"], CONFIG["api_version"])
+    client = Instagram(os.environ["INSTAGRAM_TOKEN"], CONFIG["api_version"], CONFIG["handle"])
     media = client.publish(urls, alts, post["caption"], CONFIG["mark_as_ai_generated"])
     save(record, {"id": media["id"], "permalink": media.get("permalink")})
     print("Published:", media.get("permalink", media["id"]))
-
-
-def rotate_token():
-    token = refresh_token(os.environ["INSTAGRAM_TOKEN"])
-    print(f"::add-mask::{token}")
-    subprocess.run(["gh", "secret", "set", "INSTAGRAM_TOKEN"], input=token, text=True, check=True)
-    print("Instagram token renewed for another 60 days.")
 
 
 def main(args):
@@ -148,8 +141,6 @@ def main(args):
             print(review_text(day, base))
         case ["publish", day, base]:
             publish(day, base)
-        case ["refresh-token"]:
-            rotate_token()
         case _:
             raise SystemExit(__doc__)
 
