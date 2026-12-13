@@ -2,7 +2,7 @@
 
 Written by the Claude app:  brief, then assemble, then submit
 Written through the API:    draft
-Used by GitHub:             render DATE, review DATE URL, publish DATE URL
+Used by GitHub:             render DATE, review DATE URL, publish DATE URL, check
 """
 import json
 import os
@@ -111,6 +111,10 @@ def review_text(day, image_base):
             "merging. The slides are redrawn from it when it is posted.\n")
 
 
+def instagram():
+    return Instagram(os.environ["INSTAGRAM_TOKEN"], CONFIG["api_version"], CONFIG["handle"])
+
+
 def publish(day, image_base):
     record = Path("published", f"{day}.json")
     if record.exists():
@@ -119,8 +123,7 @@ def publish(day, image_base):
     post = load(day)
     alts = alt_texts(post)
     urls = [f"{image_base}/posts/{day}/{n}.jpg" for n in range(1, len(alts) + 1)]
-    client = Instagram(os.environ["INSTAGRAM_TOKEN"], CONFIG["api_version"], CONFIG["handle"])
-    media = client.publish(urls, alts, post["caption"], CONFIG["mark_as_ai_generated"])
+    media = instagram().publish(urls, alts, post["caption"], CONFIG["mark_as_ai_generated"])
     save(record, {"id": media["id"], "permalink": media.get("permalink")})
     print("Published:", media.get("permalink", media["id"]))
 
@@ -141,6 +144,9 @@ def main(args):
             print(review_text(day, base))
         case ["publish", day, base]:
             publish(day, base)
+        case ["check"]:
+            instagram().check()
+            print(f"Connected to {CONFIG['handle']}. Nothing was posted.")
         case _:
             raise SystemExit(__doc__)
 

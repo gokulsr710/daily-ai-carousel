@@ -118,6 +118,12 @@ def test_never_posts_to_a_different_account():
     assert all(c[0] == "GET" for c in session.calls)
 
 
+def test_check_only_reads():
+    session = FakeInstagram()
+    client(session).check()
+    assert len(session.calls) == 3 and all(c[0] == "GET" for c in session.calls)
+
+
 def test_never_posts_twice():
     session = FakeInstagram(captions=["cap\n\n#AI"])
     assert client(session).publish(["u"], ["a"], "cap #AI", True)["id"] == "old"
