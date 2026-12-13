@@ -50,6 +50,8 @@ replace it here.
 
 ### 5. Make it yours and test
 
+Under **Actions**, run **3. Check Instagram connection**. It tests the token and never posts.
+
 Edit `config.json`: set `handle` to your Instagram name. Then run the scheduled task once from the
 Claude app. An approval request appears under **Pull requests** on GitHub in a few minutes.
 The first merge is a real public post.

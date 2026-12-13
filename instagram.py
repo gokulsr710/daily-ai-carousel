@@ -40,6 +40,13 @@ class Instagram:
         names = ", ".join(a["username"] for a in found) or "no accounts"
         raise InstagramError(f"The token does not cover @{self.handle}. It covers: {names}.")
 
+    def check(self):
+        """Confirm that the token can read and publish, without posting anything."""
+        user = self.account_id()
+        self.call("GET", f"{user}/media", fields="id", limit=1)  # Needs instagram_basic.
+        # Needs instagram_content_publish.
+        self.call("GET", f"{user}/content_publishing_limit", fields="quota_usage")
+
     def find_recent(self, user, caption):
         """Return an existing post with this caption, so a retry cannot post twice."""
         recent = self.call("GET", f"{user}/media", fields="id,caption,permalink", limit=25)
