@@ -1,0 +1,42 @@
+name: 1. Make today's draft
+on:
+  schedule:
+    - cron: "30 2 * * *" # 02:30 UTC = 8:00 AM India time
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+concurrency: draft
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Fetch news, write and draw slides
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python bot.py draft
+      - name: Open the approval request
+        run: |
+          DAY=$(git status --porcelain -uall posts | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' | head -1)
+          if [ -z "$DAY" ]; then echo "Nothing new to review."; exit 0; fi
+          BRANCH="draft/$DAY-${{ github.run_id }}-${{ github.run_attempt }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add posts
+          git commit -m "Draft for $DAY"
+          git push origin "$BRANCH"
+          python bot.py review "$DAY" "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$(git rev-parse HEAD)" > "$RUNNER_TEMP/body.md"
+          gh pr list --state open --json number,headRefName \
+            --jq '.[] | select(.headRefName | startswith("draft/")) | .number' |
+            while read -r OLD; do gh pr close "$OLD" --comment "Replaced by a newer draft."; done
+          gh pr create --base "$GITHUB_REF_NAME" --head "$BRANCH" --title "Instagram post for $DAY" --body-file "$RUNNER_TEMP/body.md"
