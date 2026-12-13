@@ -133,3 +133,17 @@ def test_longest_allowed_text_fits_and_overlong_is_refused(tmp_path):
     post["stories"][0]["body"] = words * 40
     with pytest.raises(ValueError):
         render(post, CONFIG, tmp_path)
+
+
+def test_git_retries_then_gives_up(monkeypatch):
+    calls = []
+
+    def fail(command, check):
+        calls.append(command)
+        raise bot.subprocess.CalledProcessError(1, command)
+
+    monkeypatch.setattr(bot.subprocess, "run", fail)
+    monkeypatch.setattr(bot.time, "sleep", lambda _: None)
+    with pytest.raises(bot.subprocess.CalledProcessError):
+        bot.git("push", tries=3)
+    assert len(calls) == 3

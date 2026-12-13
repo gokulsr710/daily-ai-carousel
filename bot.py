@@ -8,6 +8,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -31,8 +32,15 @@ def save(path, data):
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", "utf-8")
 
 
-def git(*args):
-    subprocess.run(["git", *args], check=True)
+def git(*args, tries=1):
+    for left in reversed(range(tries)):
+        try:
+            return subprocess.run(["git", *args], check=True)
+        except subprocess.CalledProcessError:
+            if not left:
+                raise
+            print("GitHub did not respond as expected; trying again in 20 seconds.")
+            time.sleep(20)
 
 
 def save_draft(content):
@@ -55,7 +63,7 @@ def draft():
 def brief():
     """Print the writing instructions and today's stories for the Claude app."""
     git("switch", "--quiet", "main")
-    git("pull", "--quiet", "--ff-only")
+    git("pull", "--quiet", "--ff-only", tries=3)
     items = collect(CONFIG)
     stories = listing(items, CONFIG)
     (WORK / "draft.json").unlink(missing_ok=True)
@@ -84,7 +92,7 @@ def submit():
     try:
         git("add", f"posts/{day}")
         git("commit", "--quiet", "-m", f"Draft for {day}")
-        git("push", "--quiet", "origin", branch)
+        git("push", "--quiet", "origin", branch, tries=3)
     finally:
         git("switch", "--quiet", "main")
     (WORK / "day.txt").unlink()
