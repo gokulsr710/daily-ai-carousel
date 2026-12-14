@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-14",
+  "cover_title": "OpenAI reportedly missed most November revenue targets",
+  "stories": [
+    {
+      "headline": "OpenAI reportedly sees a major slowdown in revenue",
+      "body": "The company behind ChatGPT reportedly fell short of most of its revenue targets in November, according to TechCrunch.",
+      "why_it_matters": "If the report is right, it could raise questions about how fast AI companies can grow their income.",
+      "source": "TechCrunch",
+      "link": "https://techcrunch.com/2026/12/12/openai-reportedly-sees-major-revenue-slowdown/"
+    },
+    {
+      "headline": "OpenAI shares energy and water use for a single ChatGPT query",
+      "body": "OpenAI puts a median query at 0.33 watt-hours, or about 15 seconds of TV, and 0.002 milliliters of water. The Verge notes this counts single queries, not the data centers that run them.",
+      "why_it_matters": "Per-query numbers can look tiny while saying little about the effect on communities near data centers.",
+      "source": "The Verge",
+      "link": "https://www.theverge.com/report/1055225/openai-chatgpt-water-electricity-disclosures"
+    },
+    {
+      "headline": "Google may have paused work with data labeling startup Mercor",
+      "body": "TechCrunch reports that Google may have put its work with Mercor on hold. The move is said to be unrelated to accusations about the startup's business in China.",
+      "why_it_matters": "Labeled data helps AI systems learn, so a pause could affect both the startup and its partner.",
+      "source": "TechCrunch",
+      "link": "https://techcrunch.com/2026/12/12/google-may-have-paused-its-work-with-data-labeling-startup-mercor/"
+    },
+    {
+      "headline": "AI safety is the top request from Claude users, survey finds",
+      "body": "Anthropic, the company that makes Claude, asked 490,074 Claude and Claude Code users how AI has affected their lives and what they want from the company. AI safety was the biggest request.",
+      "why_it_matters": "It suggests that people who already use AI also care about how safely it is built.",
+      "source": "TechCrunch",
+      "link": "https://techcrunch.com/2026/12/13/claude-users-biggest-request-is-ai-safety/"
+    },
+    {
+      "headline": "Apple could launch smart glasses in 2027",
+      "body": "Apple is expected to mark 20 years of the iPhone with a wave of new products. TechCrunch says 2027 could bring smart glasses along with many iPhones.",
+      "why_it_matters": "If it happens, smart glasses could become a more familiar everyday gadget.",
+      "source": "TechCrunch",
+      "link": "https://techcrunch.com/2026/12/13/next-year-apple-could-launch-smart-glasses-and-so-many-iphones/"
+    }
+  ],
+  "caption": "OpenAI reportedly had a tough November, and it has also put numbers on what one ChatGPT query uses. Plus, Google may have paused work with a data startup, Claude users ask for safety, and Apple could have smart glasses on the way. Which of these stories surprised you most?\n\nSources: TechCrunch, The Verge\n\n#AI #technews #artificialintelligence"
+}
