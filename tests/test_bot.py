@@ -79,8 +79,9 @@ def test_bad_story_picks_are_refused(picks):
 class FakeInstagram:
     """Stands in for requests.Session."""
 
-    def __init__(self, captions=(), status="FINISHED"):
+    def __init__(self, captions=(), status="FINISHED", faults=()):
         self.captions, self.status, self.calls = captions, status, []
+        self.faults = list(faults)  # (end of path, error code) pairs, each returned once
 
     def request(self, method, url, headers, timeout, params=None, data=None):
         path = url.split("/v27.0/")[1]
@@ -93,6 +94,9 @@ class FakeInstagram:
             result = {"id": f"c{len(self.calls)}"}
         else:
             result = {"status_code": self.status, "permalink": "https://instagram.com/p/x", "id": path}
+
+        if method == "POST" and self.faults and path.endswith(self.faults[0][0]):
+            result = {"error": {"message": "Fault.", "code": self.faults.pop(0)[1]}}
 
         class Response:
             status_code = 200
@@ -117,6 +121,20 @@ def test_publish_order():
     assert [p[2].get("image_url") for p in posts] == ["u1", "u2", None, None]
     assert posts[2][2]["media_type"] == "CAROUSEL" and posts[2][2]["children"].count(",") == 1
     assert [p[1] for p in session.published()] == ["77/media_publish"]
+
+
+def test_temporary_faults_are_retried():
+    session = FakeInstagram(faults=[("77/media", 1), ("77/media", 2)])
+    client(session).publish(["u1"], ["a1"], "cap", True)
+    assert len(session.published()) == 1
+
+
+@pytest.mark.parametrize("fault", [("77/media", 190), ("media_publish", 1)])
+def test_permanent_faults_and_publishing_are_not_retried(fault):
+    session = FakeInstagram(faults=[fault])
+    with pytest.raises(InstagramError, match="Fault"):
+        client(session).publish(["u1"], ["a1"], "cap", True)
+    assert len([c for c in session.calls if c[0] == "POST" and c[1].endswith(fault[0])]) == 1
 
 
 def test_never_posts_to_a_different_account():

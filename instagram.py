@@ -8,6 +8,10 @@ class InstagramError(Exception):
     pass
 
 
+class TemporaryError(InstagramError):
+    """A fault on Meta's side that may pass."""
+
+
 class Instagram:
     def __init__(self, token, version, handle, session=None, sleep=time.sleep):
         self.token, self.sleep = token, sleep
@@ -16,6 +20,21 @@ class Instagram:
         self.http = session or requests.Session()
 
     def call(self, method, path, **params):
+        """Send a request, trying again after a temporary fault.
+
+        media_publish is sent only once: it may have worked despite an error, and a second try
+        would post twice. Nothing else is visible on Instagram, so repeating it is safe.
+        """
+        waits = [] if path.endswith("/media_publish") else [15, 60, 180]
+        for wait in waits:
+            try:
+                return self.send(method, path, params)
+            except (TemporaryError, requests.ConnectionError, requests.Timeout) as error:
+                print(f"{error}\nTrying again in {wait} seconds.")
+                self.sleep(wait)
+        return self.send(method, path, params)
+
+    def send(self, method, path, params):
         # The token goes in a header so that it never appears in a URL or error message.
         kwargs = {"params": params} if method == "GET" else {"data": params}
         response = self.http.request(method, f"{self.base}/{path}", timeout=60,
@@ -26,8 +45,12 @@ class Instagram:
             data = {}
         if response.status_code >= 400 or "error" in data:
             error = data.get("error", {})
-            raise InstagramError(f"{method} {path}: {error.get('message', response.status_code)} "
-                                 f"{error.get('error_user_msg', '')}".strip())
+            temporary = (error.get("is_transient") or error.get("code") in (1, 2)
+                         or response.status_code >= 500)
+            codes = f"(code {error.get('code')}, subcode {error.get('error_subcode')})"
+            raise (TemporaryError if temporary else InstagramError)(
+                f"{method} {path}: {error.get('message', response.status_code)} {codes} "
+                f"{error.get('error_user_msg', '')}".strip())
         return data
 
     def account_id(self):
