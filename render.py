@@ -1,4 +1,5 @@
 """Draw the carousel slides as 1080x1350 JPEGs, styled like a newspaper front page."""
+import re
 from datetime import date
 from pathlib import Path
 
@@ -8,17 +9,32 @@ from PIL import Image, ImageDraw, ImageFont
 W, H, M = 1080, 1350, 84
 INNER = W - 2 * M
 PAPER, INK, ACCENT = "#FFFFFF", "#111111", "#C8102E"
+# The font file gives these characters too little width, so the next letter would overlap them.
+NARROW = "\"%«»¼½¾“”…"
 
 
 def font(weight, size):
     return ImageFont.truetype(Path(serif.font_directory, f"SourceSerifPro-{weight}.ttf"), size)
 
 
+def place(text, face):
+    """Split a line into pieces with their x offsets, giving the NARROW characters enough room."""
+    x, pieces = 0, []
+    for piece in re.findall(f"[{NARROW}]|[^{NARROW}]+", text):
+        pieces.append((x, piece))
+        x += face.getbbox(piece)[2] + face.size * 0.05 if piece in NARROW else face.getlength(piece)
+    return pieces, x
+
+
+def length(text, face):
+    return place(text, face)[1]
+
+
 def wrap(text, face, width):
     lines, line = [], ""
     for word in text.split():
         trial = f"{line} {word}".strip()
-        if line and face.getlength(trial) > width:
+        if line and length(trial, face) > width:
             lines.append(line)
             line = word
         else:
@@ -31,7 +47,7 @@ def fit(text, weight, width, height, largest, smallest, leading):
     for size in range(largest, smallest - 1, -2):
         face = font(weight, size)
         lines = wrap(text, face, width)
-        if len(lines) * size * leading <= height and all(face.getlength(x) <= width for x in lines):
+        if len(lines) * size * leading <= height and all(length(x, face) <= width for x in lines):
             return face, lines, size * leading
     raise ValueError(f"Text is too long for the slide, please shorten it: {text[:60]}...")
 
@@ -39,7 +55,8 @@ def fit(text, weight, width, height, largest, smallest, leading):
 def draw_lines(draw, x, y, fitted, fill=INK):
     face, lines, step = fitted
     for line in lines:
-        draw.text((x, y), line, font=face, fill=fill)
+        for offset, piece in place(line, face)[0]:
+            draw.text((x + offset, y), piece, font=face, fill=fill)
         y += step
     return y
 
