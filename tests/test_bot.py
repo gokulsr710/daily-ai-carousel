@@ -6,7 +6,7 @@ import pytest
 
 import bot
 from instagram import Instagram, InstagramError
-from news import parse_feed
+from news import parse_feed, recent_headlines
 from render import render
 from writer import Draft, build_post, write
 
@@ -54,12 +54,20 @@ def fake_claude(result, stop="end_turn"):
 
 def test_writer_request_and_post():
     client, sent = fake_claude(draft())
-    post = write(ITEMS, CONFIG, client)
+    post = write(ITEMS, CONFIG, ["Old news"], client)
     assert post["stories"][2]["link"] == "https://e.com/2"
     assert "#AI" in post["caption"] and "Sources: S" in post["caption"]
     assert sent[0]["output_config"]["format"]["type"] == "json_schema"
     assert sent[0]["output_config"]["effort"] == "medium"
     assert sent[0]["fallbacks"] == "default"
+    assert json.loads(sent[0]["messages"][0]["content"])["already_covered"] == ["Old news"]
+
+
+def test_recent_headlines_cover_one_week(tmp_path):
+    for day in ("2026-12-06", "2026-12-07", "2026-12-14"):
+        (tmp_path / day).mkdir()
+        (tmp_path / day / "post.json").write_text(json.dumps({"stories": [{"headline": day}]}), "utf-8")
+    assert recent_headlines("2026-12-14", tmp_path) == ["2026-12-07", "2026-12-14"]
 
 
 @pytest.mark.parametrize("picks", [[0, 0, 1, 2, 3], [0, 1, 2, 3, 99], [0, 1]])

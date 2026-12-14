@@ -4,6 +4,7 @@ import html
 import json
 import re
 import time
+from datetime import date, timedelta
 from pathlib import Path
 
 import feedparser
@@ -27,6 +28,13 @@ def used_links(posts_dir):
     for file in Path(posts_dir).glob("*/post.json"):
         links.update(s["link"] for s in json.loads(file.read_text("utf-8"))["stories"])
     return links
+
+
+def recent_headlines(today, posts_dir="posts", days=7):
+    """Headlines of the last week's approved drafts, to spot the same news from another site."""
+    first = (date.fromisoformat(today) - timedelta(days=days)).isoformat()
+    files = sorted(f for f in Path(posts_dir).glob("*/post.json") if first <= f.parent.name <= today)
+    return [s["headline"] for f in files for s in json.loads(f.read_text("utf-8"))["stories"]]
 
 
 def parse_feed(raw, source, now, max_age_hours):
