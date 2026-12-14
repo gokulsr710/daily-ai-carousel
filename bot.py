@@ -14,7 +14,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from instagram import Instagram
-from news import collect
+from news import collect, recent_headlines
 from render import alt_texts, render
 from writer import SYSTEM, Draft, build_post, listing, write
 
@@ -43,8 +43,12 @@ def git(*args, tries=1):
             time.sleep(20)
 
 
+def today():
+    return datetime.now(ZoneInfo(CONFIG["timezone"])).date().isoformat()
+
+
 def save_draft(content):
-    day = datetime.now(ZoneInfo(CONFIG["timezone"])).date().isoformat()
+    day = today()
     folder = Path("posts", day)
     folder.mkdir(parents=True, exist_ok=True)
     post = {"date": day, **content}
@@ -57,7 +61,7 @@ def save_draft(content):
 def draft():
     items = collect(CONFIG)
     print(f"Found {len(items)} recent stories.")
-    save_draft(write(items, CONFIG))
+    save_draft(write(items, CONFIG, recent_headlines(today())))
 
 
 def brief():
@@ -72,6 +76,9 @@ def brief():
     print(SYSTEM.format(count=CONFIG["stories_per_post"]))
     print("\nWrite the result to .work/draft.json as JSON matching this schema:")
     print(json.dumps(Draft.model_json_schema()))
+    print("\nAlready covered in the last week:")
+    for headline in recent_headlines(today()):
+        print(json.dumps(headline, ensure_ascii=False))
     print("\nFeed items:")
     for story in stories:
         print(json.dumps(story, ensure_ascii=False))
