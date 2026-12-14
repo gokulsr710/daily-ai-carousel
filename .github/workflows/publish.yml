@@ -7,13 +7,17 @@ on:
       day:
         description: Date of a merged draft to retry (YYYY-MM-DD)
         required: true
+  # Temporary: Instagram refused the 14 December post, so retry it hourly, 11:23 to 23:23 India time.
+  # A day that was already posted is skipped.
+  schedule:
+    - cron: "53 5-17 14 12 *"
 permissions:
   contents: write
 concurrency: publish
 jobs:
   publish:
     if: >-
-      github.event_name == 'workflow_dispatch' ||
+      github.event_name != 'pull_request' ||
       (github.event.pull_request.merged &&
        startsWith(github.event.pull_request.head.ref, 'draft/') &&
        github.event.pull_request.head.repo.full_name == github.repository)
@@ -21,7 +25,7 @@ jobs:
     timeout-minutes: 60
     env:
       REF: ${{ github.event.pull_request.head.ref }}
-      INPUT_DAY: ${{ inputs.day }}
+      INPUT_DAY: ${{ github.event_name == 'schedule' && '2026-12-14' || inputs.day }}
       BASE: ${{ github.event.repository.default_branch }}
     steps:
       - uses: actions/checkout@v7
