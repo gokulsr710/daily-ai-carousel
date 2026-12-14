@@ -7,7 +7,7 @@ import pytest
 import bot
 from instagram import Instagram, InstagramError
 from news import parse_feed, recent_headlines
-from render import render
+from render import NARROW, font, place, render
 from writer import Draft, build_post, write
 
 CONFIG = {**bot.CONFIG, "stories_per_post": 5}
@@ -154,6 +154,17 @@ def test_longest_allowed_text_fits_and_overlong_is_refused(tmp_path):
     post["stories"][0]["body"] = words * 40
     with pytest.raises(ValueError):
         render(post, CONFIG, tmp_path)
+
+
+@pytest.mark.parametrize("weight", ["Regular", "Bold"])
+def test_no_character_overlaps_the_next(weight):
+    face = font(weight, 46)
+    for char in NARROW + "abf0$€£’&":
+        (_, first), *rest = place(char + "s", face)[0]
+        if rest:
+            assert face.getbbox(first)[2] <= rest[0][0]
+        else:
+            assert face.getbbox(char)[2] - face.getlength(char) < 5  # Normal overhang only.
 
 
 def test_git_retries_then_gives_up(monkeypatch):
