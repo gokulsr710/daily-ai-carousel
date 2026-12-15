@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-15",
+  "cover_title": "Hackers are racing through a critical Windows flaw",
+  "stories": [
+    {
+      "headline": "Hackers hit dozens of US government sites through a Windows flaw",
+      "body": "Attackers are exploiting NemesIIS, a bug in Windows' built-in web server rated 9.8 out of 10. Reports say up to 90 .gov sites were infected. Researchers say the hackers are likely using AI-assisted tools.",
+      "why_it_matters": "Attacks began within hours of Microsoft's fix, so organizations that were slow to patch may already be compromised.",
+      "source": "Ars Technica",
+      "link": "https://arstechnica.com/security/2026/12/one-of-the-most-critical-windows-vulnerabilities-ever-keeps-getting-hammered/"
+    },
+    {
+      "headline": "ChatGPT can now run your Mac at high speed, OpenAI says",
+      "body": "Skydive is an upgrade to ChatGPT's Mac app that clicks through apps, edits files and works in your browser. OpenAI says it is 17 times faster than its earlier version and quicker than a person.",
+      "why_it_matters": "If the speed claim holds up, handing routine computer chores to AI could become more practical.",
+      "source": "The Verge",
+      "link": "https://www.theverge.com/ai-artificial-intelligence/1055846/openai-skydive-chatgpt-computer-use"
+    },
+    {
+      "headline": "Google offered $10 million for bankrupt Spirit Airlines' data",
+      "body": "Google hoped to train AI on the airline's corporate data, which includes staff emails and messages. Many workers opposed the sale, saying it would expose payroll, health and disciplinary records without their consent.",
+      "why_it_matters": "If such sales become common, what you write at work could end up as AI training data.",
+      "source": "Ars Technica",
+      "link": "https://arstechnica.com/tech-policy/2026/12/ai-vultures-devour-remains-of-bankrupt-companies-and-feast-on-employee-data/"
+    },
+    {
+      "headline": "Google starts rolling out a free AI agent in the Gemini app",
+      "body": "Gemini Agent is built to work across apps and handle jobs with several steps. It is arriving first in the US, Canada, Australia and South Korea, and follows an earlier Google agent called Spark.",
+      "why_it_matters": "It can draw on Google services people already use, which could give it an edge over rival agents.",
+      "source": "Ars Technica",
+      "link": "https://arstechnica.com/ai/2026/12/the-free-gemini-agent-begins-rolling-out-in-gemini-app-today/"
+    },
+    {
+      "headline": "Microsoft cloud outage adds to hundreds of canceled India flights",
+      "body": "Parts of Microsoft's Azure cloud failed for more than 11 hours on December 13 and 14. Microsoft says storage servers failed and the trouble spread. It found no evidence of a cyberattack and is still investigating.",
+      "why_it_matters": "It shows how a fault at one cloud company can disrupt everyday services such as air travel.",
+      "source": "Ars Technica",
+      "link": "https://arstechnica.com/gadgets/2026/12/microsoft-cloud-reliability-woes-continue-with-11-hour-azure-outage/"
+    }
+  ],
+  "caption": "A critical Windows flaw is being used to break into government websites, and researchers say AI tools are likely helping the attackers. Also today: ChatGPT gets faster at running a Mac, Google rolls out a free AI agent, and airline workers push back on a sale of their data. Swipe for five stories in plain language. Would you let an AI agent control your computer?\n\nSources: Ars Technica, The Verge\n\n#AI #technews #artificialintelligence"
+}
