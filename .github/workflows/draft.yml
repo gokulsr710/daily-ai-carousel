@@ -29,7 +29,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           python bot.py draft
-          DAY=$(git status --porcelain -uall posts | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' | head -1)
+          DAY=$(git status --porcelain -uall posts | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}(-[a-z]+)?' | head -1)
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "draft/$DAY-${{ github.run_id }}-${{ github.run_attempt }}"
@@ -39,12 +39,14 @@ jobs:
       - name: Open the approval request
         run: |
           BRANCH=$(git branch --show-current)
-          DAY=$(echo "$BRANCH" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}')
+          DAY=$(echo "$BRANCH" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}(-[a-z]+)?')
           python bot.py review "$DAY" "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$(git rev-parse HEAD)" > "$RUNNER_TEMP/body.md"
           if [ "$(gh pr list --head "$BRANCH" --state all --json number --jq length)" != 0 ]; then
             echo "This draft already has an approval request."; exit 0
           fi
+          # Today's other edition may still be waiting, so leave that one open.
           gh pr list --state open --json number,headRefName \
-            --jq '.[] | select(.headRefName | startswith("draft/")) | .number' |
-            while read -r OLD; do gh pr close "$OLD" --comment "Replaced by a newer draft."; done
+            --jq '.[] | select(.headRefName | startswith("draft/") and
+              ((startswith("draft/'"${DAY:0:10}"'-") | not) or startswith("draft/'"$DAY"'-"))) | .number' |
+            while read -r OLD; do gh pr close "$OLD" --comment "Replaced by a newer draft of the same post."; done
           gh pr create --base "$BASE" --head "$BRANCH" --title "Instagram post for $DAY" --body-file "$RUNNER_TEMP/body.md"

@@ -1,24 +1,31 @@
-"""Draw the carousel slides as 1080x1350 JPEGs, styled like a newspaper front page."""
+"""Draw the carousel slides as 1080x1350 JPEGs in one of the TEMPLATES."""
 import re
 from datetime import date
 from pathlib import Path
 
+import font_manrope as sans
 import font_source_serif_pro as serif
 from PIL import Image, ImageDraw, ImageFont
 
 W, H, M = 1080, 1350, 84
 INNER = W - 2 * M
-PAPER, INK, ACCENT = "#FFFFFF", "#111111", "#C8102E"
-# The font file gives these characters too little width, so the next letter would overlap them.
+PAPER, INK, ACCENT = "#FFFFFF", "#111111", "#C8102E"  # Newspaper colours
+TAGLINE = "New stories every morning and evening"
+# The serif font file gives these characters too little width, so the next letter would overlap them.
 NARROW = "\"%«»¼½¾“”…"
 
 
 def font(weight, size):
+    """Serif weights are Regular, Bold and Black; sans weights are SansMedium, SansBold and SansExtraBold."""
+    if weight.startswith("Sans"):
+        return ImageFont.truetype(Path(sans.font_directory, f"Manrope-{weight[4:]}.ttf"), size)
     return ImageFont.truetype(Path(serif.font_directory, f"SourceSerifPro-{weight}.ttf"), size)
 
 
 def place(text, face):
     """Split a line into pieces with their x offsets, giving the NARROW characters enough room."""
+    if face.getname()[0].startswith("Manrope"):
+        return [(0, text)], face.getlength(text)
     x, pieces = 0, []
     for piece in re.findall(f"[{NARROW}]|[^{NARROW}]+", text):
         pieces.append((x, piece))
@@ -52,7 +59,7 @@ def fit(text, weight, width, height, largest, smallest, leading):
     raise ValueError(f"Text is too long for the slide, please shorten it: {text[:60]}...")
 
 
-def draw_lines(draw, x, y, fitted, fill=INK):
+def draw_lines(draw, x, y, fitted, fill):
     face, lines, step = fitted
     for line in lines:
         for offset, piece in place(line, face)[0]:
@@ -61,81 +68,318 @@ def draw_lines(draw, x, y, fitted, fill=INK):
     return y
 
 
-def page():
-    image = Image.new("RGB", (W, H), PAPER)
+def page(colour=PAPER):
+    image = Image.new("RGB", (W, H), colour)
     return image, ImageDraw.Draw(image)
 
 
-def rule(draw, y, thickness=2):
-    draw.rectangle((M, y, W - M, y + thickness), fill=INK)
+def arrow(draw, x, y, half, fill):
+    """An arrow centred on x, y."""
+    tip = half * 2 // 3
+    draw.line((x - half, y, x + half, y), fill=fill, width=7)
+    draw.line((x + half - tip, y - tip, x + half + 2, y, x + half - tip, y + tip), fill=fill, width=7, joint="curve")
 
 
-def header(draw, left, right):
-    draw.text((M, 76), left, font=font("Bold", 36), fill=ACCENT)
-    draw.text((W - M, 76), right, font=font("Regular", 36), fill=INK, anchor="ra")
-    rule(draw, 146, 6)
+def box(image, area, radius, fill):
+    """A rounded box, drawn large and shrunk so that its corners are smooth."""
+    left, top, right, bottom = (round(v) for v in area)
+    size = (right - left, bottom - top)
+    mask = Image.new("L", (size[0] * 4, size[1] * 4))
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, size[0] * 4 - 1, size[1] * 4 - 1), radius * 4, fill=255)
+    image.paste(Image.new("RGB", size, fill), (left, top), mask.resize(size, Image.LANCZOS))
 
 
-def arrow(draw, x, y, fill):
-    draw.line((x, y, x + 84, y), fill=fill, width=7)
-    draw.line((x + 56, y - 28, x + 86, y, x + 56, y + 28), fill=fill, width=7, joint="curve")
+def edition_label(post):
+    if post.get("edition"):
+        return f"{post['edition'].capitalize()} edition"
+    return f"{len(post['stories'])} stories"
 
 
-def cover(post, config, day):
-    image, draw = page()
-    name = fit(config["series_name"], "Black", INNER, 132, 132, 68, 1.0)  # Always one line
-    draw.text((W / 2, 216), name[1][0], font=name[0], fill=INK, anchor="ms")
-    rule(draw, 256, 6)
-    draw.text((M, 280), f"{day:%A}, {day.day} {day:%B} {day.year}", font=font("Regular", 32), fill=INK)
-    draw.text((W - M, 280), f"{len(post['stories'])} stories", font=font("Regular", 32), fill=INK, anchor="ra")
-    rule(draw, 336)
-    teasers = post["stories"][1:3]
-    draw_lines(draw, M, 372, fit(post["cover_title"], "Bold", INNER, 455 if teasers else 780, 136, 64, 1.0))
-    if teasers:
-        rule(draw, 884)
-        column = (INNER - 60) / 2
+class Newspaper:
+    """White and red, like a front page."""
+
+    def rule(self, draw, y, thickness=2):
+        draw.rectangle((M, y, W - M, y + thickness), fill=INK)
+
+    def header(self, draw, left, right):
+        draw.text((M, 76), left, font=font("Bold", 36), fill=ACCENT)
+        draw.text((W - M, 76), right, font=font("Regular", 36), fill=INK, anchor="ra")
+        self.rule(draw, 146, 6)
+
+    def cover(self, post, config, day):
+        image, draw = page()
+        name = fit(config["series_name"], "Black", INNER, 132, 132, 68, 1.0)  # Always one line
+        draw.text((W / 2, 216), name[1][0], font=name[0], fill=INK, anchor="ms")
+        self.rule(draw, 256, 6)
+        draw.text((M, 280), day, font=font("Regular", 32), fill=INK)
+        draw.text((W - M, 280), edition_label(post), font=font("Regular", 32), fill=INK, anchor="ra")
+        self.rule(draw, 336)
+        teasers = post["stories"][1:3]
+        title = fit(post["cover_title"], "Bold", INNER, 455 if teasers else 780, 136, 64, 1.0)
+        draw_lines(draw, M, 372, title, INK)
+        if teasers:
+            self.rule(draw, 884)
+            column = (INNER - 60) / 2
+            for n, story in enumerate(teasers):
+                draw_lines(draw, M + n * (column + 60), 912,
+                           fit(story["headline"], "Bold", column, 260, 50, 30, 1.14), INK)
+            draw.rectangle((W / 2 - 1, 918, W / 2 + 1, 1170), fill=INK)
+        draw.rectangle((0, 1216, W, H), fill=ACCENT)
+        draw.text((M, 1283), "Swipe to read", font=font("Bold", 44), fill="white", anchor="lm")
+        arrow(draw, W - M - 46, 1284, 43, "white")
+        return image
+
+    def story(self, story, number, count):
+        image, draw = page()
+        self.header(draw, story["source"], f"{number} of {count}")
+        y = draw_lines(draw, M, 186, fit(story["headline"], "Bold", INNER, 400, 108, 60, 1.04), INK)
+        draw_lines(draw, M, y + 40, fit(story["body"], "Regular", INNER, 975 - y - 40, 50, 34, 1.36), INK)
+        self.rule(draw, 1010)
+        draw.text((M, 1040), "Why it matters", font=font("Bold", 40), fill=ACCENT)
+        draw_lines(draw, M, 1102, fit(story["why_it_matters"], "Regular", INNER, 190, 46, 32, 1.28), INK)
+        return image
+
+    def closing(self, post, config):
+        image, draw = page()
+        self.header(draw, config["series_name"], "Sources")
+        y, box = 190, min(870 / len(post["stories"]), 270)
+        for n, story in enumerate(post["stories"]):
+            if n:
+                self.rule(draw, y - 12, 1)
+            draw.text((M, y), story["source"], font=font("Regular", 30), fill=ACCENT)
+            draw_lines(draw, M, y + 42, fit(story["headline"], "Bold", INNER, box - 62, 54, 24, 1.16), INK)
+            y += box
+        draw.rectangle((0, 1080, W, H), fill=ACCENT)
+        draw_lines(draw, M, 1118, fit(TAGLINE, "Bold", INNER, 80, 76, 40, 1.1), "white")
+        draw_lines(draw, M, 1206, fit(f"Follow {config['handle']}", "Regular", INNER, 64, 48, 28, 1.2), "white")
+        return image
+
+
+class Modern:
+    """Dark slides with sans lettering and one bright accent colour."""
+
+    def __init__(self, back, surface, text, soft, accent, on_accent):
+        self.back, self.surface, self.text, self.soft = back, surface, text, soft
+        self.accent, self.on_accent = accent, on_accent
+
+    def top(self, draw, left, right, colour=None, y=84):
+        colour = colour or self.soft
+        draw.text((M, y), left, font=font("SansBold", 32), fill=colour, anchor="lm")
+        draw.text((W - M, y), right, font=font("SansMedium", 32), fill=colour, anchor="rm")
+
+    def masthead(self, draw, config, colour):
+        draw_lines(draw, M, 56, fit(config["series_name"], "SansExtraBold", INNER, 100, 84, 40, 1.15), colour)
+
+    def foot(self, image, draw, post, day):
+        draw.text((M, 1246), f"{edition_label(post)}, {day}", font=font("SansMedium", 32), fill=self.soft, anchor="lm")
+        box(image, (W - M - 112, 1190, W - M, 1302), 56, self.accent)
+        arrow(draw, W - M - 56, 1246, 24, self.on_accent)
+
+    def closing(self, post, config):
+        image, draw = page(self.back)
+        self.top(draw, config["series_name"], "Sources")
+        y, step = 150, min(880 / len(post["stories"]), 284)
+        for story in post["stories"]:
+            box(image, (M - 30, y, W - M + 30, y + step - 20), 32, self.surface)
+            draw.text((M + 10, y + 26), story["source"], font=font("SansBold", 28), fill=self.accent)
+            draw_lines(draw, M + 10, y + 70, fit(story["headline"], "SansBold", INNER - 20, step - 108, 48, 24, 1.2), self.text)
+            y += step
+        box(image, (M - 30, 1050, W - M + 30, H - 54), 32, self.accent)
+        draw_lines(draw, M + 10, 1094, fit(TAGLINE, "SansExtraBold", INNER - 20, 70, 60, 34, 1.1), self.on_accent)
+        draw_lines(draw, M + 10, 1186, fit(f"Follow {config['handle']}", "SansBold", INNER - 20, 64, 44, 28, 1.2), self.on_accent)
+        return image
+
+
+class Cards(Modern):
+    """Rounded cards with a progress bar."""
+
+    def cover(self, post, config, day):
+        image, draw = page(self.back)
+        self.masthead(draw, config, self.accent)
+        draw_lines(draw, M, 190, fit(post["cover_title"], "SansExtraBold", INNER, 560, 138, 64, 1.1), self.text)
+        teasers = post["stories"][1:3]
         for n, story in enumerate(teasers):
-            draw_lines(draw, M + n * (column + 60), 912,
-                       fit(story["headline"], "Bold", column, 260, 50, 30, 1.14))
-        draw.rectangle((W / 2 - 1, 918, W / 2 + 1, 1170), fill=INK)
-    draw.rectangle((0, 1216, W, H), fill=ACCENT)
-    draw.text((M, 1283), "Swipe to read", font=font("Bold", 44), fill="white", anchor="lm")
-    arrow(draw, W - M - 90, 1284, "white")
-    return image
+            y = 780 + n * 188
+            box(image, (M - 30, y, W - M + 30, y + 168), 32, self.surface)
+            draw_lines(draw, M + 10, y + 30, fit(story["headline"], "SansBold", INNER - 20, 112, 42, 28, 1.24), self.text)
+        self.foot(image, draw, post, day)
+        return image
+
+    def story(self, story, number, count):
+        image, draw = page(self.back)
+        width = (INNER - 16 * (count - 1)) / count
+        for n in range(count):
+            x = M + n * (width + 16)
+            box(image, (x, 64, x + width, 76), 6, self.accent if n < number else self.surface)
+        self.top(draw, story["source"], f"{number} of {count}", y=124)
+        y = draw_lines(draw, M, 180, fit(story["headline"], "SansExtraBold", INNER, 390, 92, 54, 1.12), self.text)
+        draw_lines(draw, M, y + 34, fit(story["body"], "SansMedium", INNER, 930 - y - 34, 44, 32, 1.42), self.text)
+        box(image, (M - 30, 970, W - M + 30, H - 54), 32, self.accent)
+        draw.text((M + 10, 1006), "Why it matters", font=font("SansExtraBold", 34), fill=self.on_accent)
+        draw_lines(draw, M + 10, 1064, fit(story["why_it_matters"], "SansBold", INNER - 20, 200, 42, 30, 1.34), self.on_accent)
+        return image
 
 
-def story_slide(story, number, count):
-    image, draw = page()
-    header(draw, story["source"], f"{number} of {count}")
-    y = draw_lines(draw, M, 186, fit(story["headline"], "Bold", INNER, 400, 108, 60, 1.04))
-    draw_lines(draw, M, y + 40, fit(story["body"], "Regular", INNER, 975 - y - 40, 50, 34, 1.36))
-    rule(draw, 1010)
-    draw.text((M, 1040), "Why it matters", font=font("Bold", 40), fill=ACCENT)
-    draw_lines(draw, M, 1102, fit(story["why_it_matters"], "Regular", INNER, 190, 46, 32, 1.28))
-    return image
+class Split(Modern):
+    """Headlines on a block of the accent colour, details on the dark half."""
+
+    def cover(self, post, config, day):
+        image, draw = page(self.back)
+        draw.rectangle((0, 0, W, 850), fill=self.accent)
+        self.masthead(draw, config, self.on_accent)
+        fitted = fit(post["cover_title"], "SansExtraBold", INNER, 620, 146, 64, 1.08)
+        draw_lines(draw, M, 800 - len(fitted[1]) * fitted[2], fitted, self.on_accent)
+        for n, story in enumerate(post["stories"][1:3]):
+            draw_lines(draw, M, 890 + n * 146, fit(story["headline"], "SansBold", INNER, 112, 42, 28, 1.24), self.text)
+        self.foot(image, draw, post, day)
+        return image
+
+    def story(self, story, number, count):
+        image, draw = page(self.back)
+        draw.rectangle((0, 0, W, 560), fill=self.accent)
+        self.top(draw, story["source"], f"{number} of {count}", self.on_accent)
+        fitted = fit(story["headline"], "SansExtraBold", INNER, 370, 96, 54, 1.1)
+        draw_lines(draw, M, 520 - len(fitted[1]) * fitted[2], fitted, self.on_accent)
+        draw_lines(draw, M, 604, fit(story["body"], "SansMedium", INNER, 400, 46, 32, 1.42), self.text)
+        draw.text((M, 1040), "Why it matters", font=font("SansExtraBold", 34), fill=self.accent)
+        draw_lines(draw, M, 1096, fit(story["why_it_matters"], "SansMedium", INNER, 200, 42, 30, 1.38), self.text)
+        return image
 
 
-def closing(post, config):
-    image, draw = page()
-    header(draw, config["series_name"], "Sources")
-    y, box = 176, 870 / len(post["stories"])
-    for n, story in enumerate(post["stories"]):
-        if n:
-            rule(draw, y - 12, 1)
-        draw.text((M, y), story["source"], font=font("Regular", 30), fill=ACCENT)
-        draw_lines(draw, M, y + 42, fit(story["headline"], "Bold", INNER, box - 62, 42, 24, 1.16))
-        y += box
-    draw.rectangle((0, 1080, W, H), fill=ACCENT)
-    draw_lines(draw, M, 1112, fit("New stories every day", "Bold", INNER, 90, 76, 40, 1.1), "white")
-    draw_lines(draw, M, 1212, fit(f"Follow {config['handle']}", "Regular", INNER, 64, 48, 28, 1.2), "white")
-    return image
+class Numbers(Modern):
+    """A giant number behind each story."""
+
+    def giant(self, draw, text):
+        draw.text((W + 30, -70), text, font=font("SansExtraBold", 760), fill=self.surface, anchor="ra")
+
+    def cover(self, post, config, day):
+        image, draw = page(self.back)
+        self.giant(draw, str(len(post["stories"])))
+        self.masthead(draw, config, self.accent)
+        fitted = fit(post["cover_title"], "SansExtraBold", INNER, 760, 160, 64, 1.08)
+        draw_lines(draw, M, 1120 - len(fitted[1]) * fitted[2], fitted, self.text)
+        self.foot(image, draw, post, day)
+        return image
+
+    def story(self, story, number, count):
+        image, draw = page(self.back)
+        self.giant(draw, str(number))
+        self.top(draw, story["source"], f"{number} of {count}", self.accent)
+        body = fit(story["body"], "SansMedium", INNER, 340, 44, 32, 1.42)
+        y = 970 - len(body[1]) * body[2]
+        draw_lines(draw, M, y, body, self.text)
+        fitted = fit(story["headline"], "SansExtraBold", INNER, y - 190, 92, 54, 1.1)
+        draw_lines(draw, M, y - 34 - len(fitted[1]) * fitted[2], fitted, self.text)
+        draw.text((M, 1040), "Why it matters", font=font("SansExtraBold", 34), fill=self.accent)
+        draw_lines(draw, M, 1096, fit(story["why_it_matters"], "SansMedium", INNER, 200, 42, 30, 1.38), self.accent)
+        return image
+
+
+class Canva(Modern):
+    """Rebuilt from the carousel templates in the owner's Canva account."""
+
+    source_rule = False
+    radius = 40
+
+    def __init__(self, *colours, label, panel, on_panel, panel_title):
+        super().__init__(*colours)
+        self.label, self.panel, self.on_panel, self.panel_title = label, panel, on_panel, panel_title
+
+    def canvas(self, bright=False):
+        image, draw = page(self.back)
+        self.texture(image, draw, bright)
+        return image, draw
+
+    def cover(self, post, config, day):
+        image, draw = self.canvas(bright=True)
+        draw_lines(draw, M, 108, fit(config["series_name"], "SansExtraBold", INNER, 100, 80, 40, 1.15), self.text)
+        title = fit(post["cover_title"], "SansExtraBold", INNER - 30, 690, 148, 64, 1.1)
+        y = draw_lines(draw, M, 290, title, self.text)
+        draw.text((M, y + 40), edition_label(post), font=font("SansExtraBold", 42), fill=self.label)
+        draw.text((M, y + 100), day, font=font("SansMedium", 34), fill=self.soft)
+        box(image, (W - M - 112, 1146, W - M, 1258), 56, self.accent)
+        arrow(draw, W - M - 56, 1202, 24, self.on_accent)
+        draw.text((W - M - 140, 1202), "Swipe", font=font("SansBold", 34), fill=self.soft, anchor="rm")
+        return image
+
+    def story(self, story, number, count):
+        image, draw = self.canvas()
+        draw.text((M, 124), story["source"], font=font("SansExtraBold", 36), fill=self.label, anchor="lm")
+        draw.text((W - M, 124), f"{number} of {count}", font=font("SansMedium", 34), fill=self.soft, anchor="rm")
+        if self.source_rule:
+            draw.rectangle((M, 164, W - M, 166), fill=self.soft)
+        headline = fit(story["headline"], "SansExtraBold", INNER, 340, 88, 54, 1.12)
+        y = draw_lines(draw, M, 200, headline, self.text) + 32
+        draw_lines(draw, M, y, fit(story["body"], "SansMedium", INNER, 886 - y, 44, 32, 1.4), self.text)
+        box(image, (M - 24, 910, W - M + 24, 1214), self.radius, self.panel)
+        draw.text((M + 16, 942), "Why it matters", font=font("SansExtraBold", 38), fill=self.panel_title)
+        draw_lines(draw, M + 16, 1004,
+                   fit(story["why_it_matters"], "SansMedium", INNER - 32, 190, 42, 30, 1.34), self.on_panel)
+        return image
+
+    def closing(self, post, config):
+        image, draw = self.canvas(bright=True)
+        y = draw_lines(draw, M, 100, fit(TAGLINE, "SansExtraBold", INNER, 190, 84, 50, 1.12), self.text) + 50
+        draw.text((M, y), "Sources", font=font("SansExtraBold", 38), fill=self.soft)
+        y += 74
+        step = min((1060 - y) / len(post["stories"]), 220)
+        for story in post["stories"]:
+            draw.text((M, y), story["source"], font=font("SansExtraBold", 28), fill=self.label)
+            draw_lines(draw, M, y + 40, fit(story["headline"], "SansBold", INNER, step - 56, 40, 22, 1.2), self.text)
+            y += step
+        follow = fit(f"Follow {config['handle']}", "SansExtraBold", INNER - 120, 60, 42, 28, 1.2)
+        box(image, (M, 1092, M + length(follow[1][0], follow[0]) + 120, 1202), 55, self.accent)
+        draw.text((M + 60, 1147), follow[1][0], font=follow[0], fill=self.on_accent, anchor="lm")
+        return image
+
+
+class Halftone(Canva):
+    """Black with a grid of faint dots."""
+
+    source_rule = True
+    radius = 4
+
+    def texture(self, image, draw, bright):
+        for row, y in enumerate(range(16, H, 26)):
+            for x in range(16 + row % 2 * 14, W, 28):
+                draw.ellipse((x - 1, y - 1, x + 1, y + 1), fill=self.surface)
+
+
+class Circuit(Canva):
+    """Navy with circuit lines along the edges."""
+
+    def texture(self, image, draw, bright):
+        def trace(points, colour):
+            draw.line(points, fill=colour, width=3, joint="curve")
+            for x, y in (points[0], points[-1]):
+                if x < W:
+                    draw.ellipse((x - 6, y - 6, x + 6, y + 6), fill=colour)
+
+        trace([(640, 47), (700, 47), (730, 78), (W, 78)], self.surface)
+        trace([(1030, 146), (1030, 402), (1058, 430), (1058, 640)], self.surface)
+        trace([(1030, 700), (1050, 722), (1050, 1040)], self.surface)
+        trace([(M, 1290), (300, 1290), (340, 1250), (620, 1250)], self.accent if bright else self.surface)
+
+
+TEMPLATES = {
+    "canva-red": Halftone("#000000", "#3A3733", "#E9E1D7", "#B5ADA3", "#C92222", "#FFFFFF",
+                          label="#F0483E", panel="#E3DACF", on_panel="#14110F", panel_title="#14110F"),
+    "canva-navy": Circuit("#0A1424", "#1E3560", "#FFFFFF", "#B4C1D8", "#00E5FF", "#04202A",
+                          label="#00E5FF", panel="#172747", on_panel="#FFFFFF", panel_title="#00E5FF"),
+    "front-page": Newspaper(),
+    "cards": Cards("#0B1424", "#1A2740", "#F3F6FC", "#A9B7D0", "#4FE3C1", "#06261F"),
+    "split": Split("#121316", "#23252B", "#F6F4F1", "#B4B1AC", "#FF7A45", "#1D0D05"),
+    "numbers": Numbers("#170F2E", "#2A1E4D", "#F6F3FF", "#B9AEDB", "#D4FF4A", "#1B2400"),
+}
 
 
 def render(post, config, folder):
+    look = TEMPLATES[post.get("template", "front-page")]
+    day = date.fromisoformat(post["date"])
     count = len(post["stories"])
-    slides = [cover(post, config, date.fromisoformat(post["date"]))]
-    slides += [story_slide(s, n, count) for n, s in enumerate(post["stories"], 1)]
-    slides.append(closing(post, config))
+    slides = [look.cover(post, config, f"{day:%A}, {day.day} {day:%B} {day.year}")]
+    slides += [look.story(s, n, count) for n, s in enumerate(post["stories"], 1)]
+    slides.append(look.closing(post, config))
     paths = []
     for n, slide in enumerate(slides, 1):
         path = Path(folder) / f"{n}.jpg"

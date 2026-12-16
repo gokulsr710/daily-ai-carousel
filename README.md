@@ -1,10 +1,10 @@
-# Daily AI news carousel for Instagram
+# Tech news carousels for Instagram
 
-Every day a scheduled task in the Claude desktop app:
+Every morning and evening a scheduled task in the Claude desktop app:
 
 1. reads the latest stories from the news feeds in `config.json`
-2. picks five and writes short slide text
-3. draws a 7-slide carousel and uploads it to GitHub
+2. picks three and writes short slide text
+3. draws a 5-slide carousel and uploads it to GitHub
 
 GitHub then opens an approval request (a "pull request") showing the slides and caption.
 
@@ -21,9 +21,9 @@ GitHub's encrypted secrets (step 4). Drafts will be visible to anyone who finds 
 In the repository, open **Settings > Actions > General > Workflow permissions**, tick **Allow GitHub
 Actions to create and approve pull requests**, and save. The read-only default can stay as it is.
 
-### 2. Schedule the daily draft
+### 2. Schedule the drafts
 
-The daily task lives in the Claude desktop app, under its scheduled tasks. It uses your Claude
+The scheduled task lives in the Claude desktop app, under its scheduled tasks. It uses your Claude
 plan, so no API key is needed. Your PC must be on with the app open; if it was closed at the
 scheduled time, the task runs the next time the app opens.
 
@@ -56,26 +56,47 @@ Edit `config.json`: set `handle` to your Instagram name. Then run the scheduled 
 Claude app. An approval request appears under **Pull requests** on GitHub in a few minutes.
 The first merge is a real public post.
 
+### 6. Approve from your phone
+
+The page in `docs` shows waiting drafts, lets you edit the caption and add up to 3 collaborators,
+and posts or skips them. It is a public page, but it can do nothing without your access key.
+
+1. In **Settings > Pages**, choose **Deploy from a branch**, then `main` and `/docs`, and save.
+2. At https://github.com/settings/personal-access-tokens/new create a key for **only this
+   repository**, with **Contents** and **Pull requests** set to **Read and write**.
+3. On your phone open `https://YOUR-NAME.github.io/REPOSITORY/`, paste the key, and add the page to
+   your home screen. `REPO` at the top of `docs/app.js` must name your repository.
+
+The key is kept in that browser and sent only to GitHub. Anyone holding it can post to your
+Instagram by approving drafts, so do not share it. If you lose the phone, delete the key on GitHub.
+
 ## Settings in `config.json`
 
 | Setting | Meaning |
 |---|---|
 | `feeds` | News sources. Any site with an RSS feed works |
 | `series_name`, `handle`, `hashtags` | Text on the slides and caption |
-| `stories_per_post` | Number of stories |
+| `stories_per_post` | Number of stories in each post |
+| `editions` | The posts of the day: the hour from which each applies, and its template |
 | `max_age_hours` | How old a story may be |
 | `mark_as_ai_generated` | Adds Instagram's AI label to the post |
 | `model` | Claude model used when writing through the API |
 
-To change the time, edit the scheduled task in the Claude app.
+Templates: `canva-red` and `canva-navy` (rebuilt from the Canva account; editing the design in Canva
+does not change them), `cards` (navy and mint), `split` (black and orange), `numbers` (purple and lime) and
+`front-page` (newspaper, white and red). To change one draft only, edit `template` in its `post.json`.
+
+To change the times, edit the scheduled task in the Claude app.
 
 ## When something goes wrong
 
 - **No request appeared:** check the task's latest run in the Claude app, then the runs under
   **Actions** on GitHub.
-- **Merged but not posted:** fix the cause, then run **2. Post approved draft** with the date. It
+- **Merged but not posted:** fix the cause, then run **2. Post approved draft** with the post's
+  name, such as `2026-12-17-morning`. It
   checks your recent posts first, so it will not post the same carousel twice.
-- **A new draft arrives before you approve the old one:** the old request is closed.
+- **A new draft arrives before you approve the old one:** the old request is closed, except that
+  the evening draft leaves the same day's morning request open.
 
 ## Run on your own PC
 

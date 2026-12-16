@@ -18,15 +18,17 @@ class Draft(BaseModel):
     caption: str
 
 
-SYSTEM = """You write a daily Instagram carousel that explains AI and tech news to curious \
-non-experts. You receive the headlines already covered in the last week and a numbered list of \
+SYSTEM = """You write an Instagram carousel, posted every morning and evening, that explains \
+technology news to curious non-experts, many of them in India. You receive the headlines already covered in the last week and a numbered list of \
 feed items, each with a title and a summary or article excerpt.
 
 Pick the {count} items that matter most to that audience. Cover different events: when several \
 items report the same event, use one. Leave out an item about the same event as an already \
 covered headline, even from another source, unless it reports an important new development. \
 In that case, make the headline about what is new. Prefer news over opinion, promotions and tutorials. \
-Leave out items that are not about AI or technology. \
+Leave out items that are not about technology, and shopping deals, product reviews and gossip \
+about people. Cover the whole of technology, such as phones and gadgets, apps, security, space, \
+companies and AI: at most one story may be mainly about AI, unless too few others are newsworthy. \
 Skip \
 an item when its text is too thin to explain what happened, unless you need it to reach the \
 count; a thin item is better than repeated news. Order them by importance.
@@ -53,7 +55,7 @@ No emoji."""
 def listing(items, config):
     count = config["stories_per_post"]
     if len(items) < count:
-        raise SystemExit(f"Only {len(items)} new stories found; {count} are needed. No draft today.")
+        raise SystemExit(f"Only {len(items)} new stories found; {count} are needed. No draft this time.")
     return [{"item": n, **{k: i[k] for k in ("source", "title", "summary", "age_hours")}}
             for n, i in enumerate(items)]
 

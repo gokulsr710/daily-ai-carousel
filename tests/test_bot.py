@@ -7,7 +7,7 @@ import pytest
 import bot
 from instagram import Instagram, InstagramError
 from news import parse_feed, recent_headlines
-from render import NARROW, font, place, render
+from render import NARROW, TEMPLATES, font, place, render
 from writer import Draft, build_post, write
 
 CONFIG = {**bot.CONFIG, "stories_per_post": 5}
@@ -64,10 +64,10 @@ def test_writer_request_and_post():
 
 
 def test_recent_headlines_cover_one_week(tmp_path):
-    for day in ("2026-12-06", "2026-12-07", "2026-12-14"):
+    for day in ("2026-12-06", "2026-12-07", "2026-12-14-morning"):
         (tmp_path / day).mkdir()
         (tmp_path / day / "post.json").write_text(json.dumps({"stories": [{"headline": day}]}), "utf-8")
-    assert recent_headlines("2026-12-14", tmp_path) == ["2026-12-07", "2026-12-14"]
+    assert recent_headlines("2026-12-14", tmp_path) == ["2026-12-07", "2026-12-14-morning"]
 
 
 @pytest.mark.parametrize("picks", [[0, 0, 1, 2, 3], [0, 1, 2, 3, 99], [0, 1]])
@@ -163,18 +163,22 @@ def test_rejected_media_is_not_published():
     assert not session.published()
 
 
-def test_longest_allowed_text_fits_and_overlong_is_refused(tmp_path):
+@pytest.mark.parametrize("count", [3, 5])
+@pytest.mark.parametrize("template", TEMPLATES)
+def test_longest_allowed_text_fits_and_overlong_is_refused(tmp_path, template, count):
+    config = {**CONFIG, "stories_per_post": count}
     words = "considerable performance improvements "
-    post = build_post(Draft(**draft(headline=(words * 9)[:70], body=(words * 9)[:230],
-                                    why_it_matters=(words * 9)[:130])), ITEMS, CONFIG)
-    post |= {"date": "2026-12-13", "cover_title": (words * 9)[:60]}
-    assert len(render(post, CONFIG, tmp_path)) == 7
+    post = build_post(Draft(**draft(range(count), headline=(words * 9)[:70], body=(words * 9)[:230],
+                                    why_it_matters=(words * 9)[:130])), ITEMS, config)
+    post |= {"date": "2026-12-13", "cover_title": (words * 9)[:60],
+             "edition": "evening", "template": template}
+    assert len(render(post, config, tmp_path)) == count + 2
     post["stories"][0]["body"] = words * 40
     with pytest.raises(ValueError):
         render(post, CONFIG, tmp_path)
 
 
-@pytest.mark.parametrize("weight", ["Regular", "Bold"])
+@pytest.mark.parametrize("weight", ["Regular", "Bold", "SansMedium", "SansBold", "SansExtraBold"])
 def test_no_character_overlaps_the_next(weight):
     face = font(weight, 46)
     for char in NARROW + "abf0$€£’&":
@@ -197,3 +201,48 @@ def test_git_retries_then_gives_up(monkeypatch):
     with pytest.raises(bot.subprocess.CalledProcessError):
         bot.git("push", tries=3)
     assert len(calls) == 3
+
+
+@pytest.mark.parametrize("hour, expected", [(0, "morning"), (14, "morning"), (15, "evening"), (23, "evening")])
+def test_edition_follows_the_clock(monkeypatch, hour, expected):
+    class Clock(bot.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 12, 17, hour, 30, tzinfo=tz)
+
+    monkeypatch.setattr(bot, "datetime", Clock)
+    assert bot.edition() == expected
+
+
+def test_evening_avoids_the_waiting_morning_draft(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(bot, "today", lambda: "2026-12-17")
+    monkeypatch.setattr(bot, "edition", lambda: "evening")
+    monkeypatch.setattr(bot, "collect", lambda config, skip: skip)
+    for name in ("2026-12-16-evening", "2026-12-17-morning", "2026-12-17-evening"):
+        bot.save(bot.SENT / name / "post.json", {"stories": [{"headline": name, "link": name}]})
+    assert bot.gather() == ("2026-12-17-evening", {"2026-12-17-morning"}, ["2026-12-17-morning"])
+    bot.save(bot.Path("published", "2026-12-17-evening.json"), {})
+    with pytest.raises(SystemExit, match="already posted"):
+        bot.gather()
+
+
+@pytest.mark.parametrize("name", ["../secrets", "2026-12-17-../x", "2026-13-40-morning"])
+def test_unexpected_post_names_are_refused(name):
+    with pytest.raises(ValueError):
+        bot.load(name)
+
+
+def test_collaborators_go_on_the_carousel_only():
+    session = FakeInstagram()
+    client(session).publish(["u1"], ["a1"], "cap", True, ["@one", "two.x"])
+    slide, carousel = [c[2] for c in session.calls if c[0] == "POST" and c[1] == "77/media"]
+    assert "collaborators" not in slide and json.loads(carousel["collaborators"]) == ["one", "two.x"]
+
+
+@pytest.mark.parametrize("names", [["a", "b", "c", "d"], ["not a name"], [""]])
+def test_bad_collaborators_stop_before_anything_is_sent(names):
+    session = FakeInstagram()
+    with pytest.raises(InstagramError, match="collaborators"):
+        client(session).publish(["u1"], ["a1"], "cap", True, names)
+    assert not session.calls
