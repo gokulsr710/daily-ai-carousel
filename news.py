@@ -22,10 +22,10 @@ def longest_text(entry):
     return max((clean(t) for t in texts), key=len)
 
 
-def used_links(posts_dir):
+def used_links(posts_dir, pattern="*"):
     """Links in earlier drafts that reached the main branch, so stories do not repeat."""
     links = set()
-    for file in Path(posts_dir).glob("*/post.json"):
+    for file in Path(posts_dir).glob(f"{pattern}/post.json"):
         links.update(s["link"] for s in json.loads(file.read_text("utf-8"))["stories"])
     return links
 
@@ -33,7 +33,7 @@ def used_links(posts_dir):
 def recent_headlines(today, posts_dir="posts", days=7):
     """Headlines of the last week's approved drafts, to spot the same news from another site."""
     first = (date.fromisoformat(today) - timedelta(days=days)).isoformat()
-    files = sorted(f for f in Path(posts_dir).glob("*/post.json") if first <= f.parent.name <= today)
+    files = sorted(f for f in Path(posts_dir).glob("*/post.json") if first <= f.parent.name[:10] <= today)
     return [s["headline"] for f in files for s in json.loads(f.read_text("utf-8"))["stories"]]
 
 
@@ -53,9 +53,9 @@ def parse_feed(raw, source, now, max_age_hours):
     return items
 
 
-def collect(config, posts_dir="posts", now=None):
+def collect(config, posts_dir="posts", now=None, skip=()):
     now = now or time.time()
-    seen, items, failed = used_links(posts_dir), [], []
+    seen, items, failed = used_links(posts_dir) | set(skip), [], []
     for feed in config["feeds"]:
         try:
             response = requests.get(feed["url"], timeout=30,

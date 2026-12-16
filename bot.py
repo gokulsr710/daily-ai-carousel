@@ -2,10 +2,13 @@
 
 Written by the Claude app:  brief, then assemble, then submit
 Written through the API:    draft
-Used by GitHub:             render DATE, review DATE URL, publish DATE URL, check
+Used by GitHub:             render POST, review POST URL, publish POST URL, check
+
+POST is the name of a folder in posts, such as 2026-12-17-morning.
 """
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -14,16 +17,19 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from instagram import Instagram
-from news import collect, recent_headlines
+from news import collect, recent_headlines, used_links
 from render import alt_texts, render
 from writer import SYSTEM, Draft, build_post, listing, write
 
 CONFIG = json.loads(Path("config.json").read_text("utf-8"))
 WORK = Path(".work")
+SENT = WORK / "sent"  # Copies of uploaded drafts, which are not on the main branch until approved.
 
 
 def load(day):
-    date.fromisoformat(day)  # Rejects anything that is not a plain date.
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}(-[a-z]+)?", day):
+        raise ValueError(f"Not the name of a post: {day}")
+    date.fromisoformat(day[:10])
     return json.loads(Path("posts", day, "post.json").read_text("utf-8"))
 
 
@@ -47,11 +53,34 @@ def today():
     return datetime.now(ZoneInfo(CONFIG["timezone"])).date().isoformat()
 
 
-def save_draft(content):
+def edition():
+    """The edition being written now: the latest one whose start hour has passed."""
+    hour = datetime.now(ZoneInfo(CONFIG["timezone"])).hour
+    started = [(e["from_hour"], name) for name, e in CONFIG["editions"].items() if e["from_hour"] <= hour]
+    return max(started)[1]
+
+
+def gather():
+    """Recent stories and headlines to avoid, counting today's drafts that await approval."""
     day = today()
+    name = f"{day}-{edition()}"
+    if Path("published", f"{name}.json").exists():
+        raise SystemExit(f"{name} was already posted. No draft this time.")
+    # A newer draft replaces the waiting one of the same edition, so that one may be repeated.
+    waiting = [f.parent.name for f in SENT.glob(f"{day}-*/post.json") if f.parent.name != name]
+    skip, covered = set(), recent_headlines(day)
+    for other in waiting:
+        skip |= used_links(SENT, other)
+        covered += [s["headline"] for s in
+                    json.loads((SENT / other / "post.json").read_text("utf-8"))["stories"]]
+    return name, collect(CONFIG, skip=skip), list(dict.fromkeys(covered))
+
+
+def save_draft(content, day):
     folder = Path("posts", day)
     folder.mkdir(parents=True, exist_ok=True)
-    post = {"date": day, **content}
+    name = day[11:]
+    post = {"date": day[:10], "edition": name, "template": CONFIG["editions"][name]["template"], **content}
     render(post, CONFIG, folder)
     save(folder / "post.json", post)
     print(f"Draft saved in {folder}")
@@ -59,25 +88,25 @@ def save_draft(content):
 
 
 def draft():
-    items = collect(CONFIG)
+    day, items, covered = gather()
     print(f"Found {len(items)} recent stories.")
-    save_draft(write(items, CONFIG, recent_headlines(today())))
+    save_draft(write(items, CONFIG, covered), day)
 
 
 def brief():
     """Print the writing instructions and today's stories for the Claude app."""
     git("switch", "--quiet", "main")
     git("pull", "--quiet", "--ff-only", tries=3)
-    items = collect(CONFIG)
+    day, items, covered = gather()
     stories = listing(items, CONFIG)
     (WORK / "draft.json").unlink(missing_ok=True)
-    (WORK / "day.txt").unlink(missing_ok=True)
+    (WORK / "day.txt").write_text(day, "utf-8")
     save(WORK / "items.json", items)
     print(SYSTEM.format(count=CONFIG["stories_per_post"]))
     print("\nWrite the result to .work/draft.json as JSON matching this schema:")
     print(json.dumps(Draft.model_json_schema()))
     print("\nAlready covered in the last week:")
-    for headline in recent_headlines(today()):
+    for headline in covered:
         print(json.dumps(headline, ensure_ascii=False))
     print("\nFeed items:")
     for story in stories:
@@ -88,12 +117,13 @@ def assemble():
     """Check .work/draft.json and draw the slides."""
     items = json.loads((WORK / "items.json").read_text("utf-8"))
     written = Draft.model_validate_json((WORK / "draft.json").read_text("utf-8"))
-    (WORK / "day.txt").write_text(save_draft(build_post(written, items, CONFIG)), "utf-8")
+    save_draft(build_post(written, items, CONFIG), (WORK / "day.txt").read_text("utf-8"))
 
 
 def submit():
     """Upload the draft on its own branch. GitHub then opens the approval request."""
     day = (WORK / "day.txt").read_text("utf-8")
+    post = load(day)
     branch = f"draft/{day}-{datetime.now():%H%M%S}"
     git("switch", "--quiet", "-c", branch)
     try:
@@ -102,6 +132,7 @@ def submit():
         git("push", "--quiet", "origin", branch, tries=3)
     finally:
         git("switch", "--quiet", "main")
+    save(SENT / day / "post.json", post)
     (WORK / "day.txt").unlink()
     print(f"Uploaded {branch}. GitHub will open the approval request in a minute or two.")
 
@@ -130,7 +161,8 @@ def publish(day, image_base):
     post = load(day)
     alts = alt_texts(post)
     urls = [f"{image_base}/posts/{day}/{n}.jpg" for n in range(1, len(alts) + 1)]
-    media = instagram().publish(urls, alts, post["caption"], CONFIG["mark_as_ai_generated"])
+    media = instagram().publish(urls, alts, post["caption"], CONFIG["mark_as_ai_generated"],
+                                post.get("collaborators", []))
     save(record, {"id": media["id"], "permalink": media.get("permalink")})
     print("Published:", media.get("permalink", media["id"]))
 

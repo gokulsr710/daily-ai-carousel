@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       day:
-        description: Date of a merged draft to retry (YYYY-MM-DD)
+        description: Merged draft to retry, for example 2026-12-17-morning
         required: true
 permissions:
   contents: write
@@ -34,7 +34,7 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Redraw slides in case the wording was edited
         run: |
-          DAY="${INPUT_DAY:-$(echo "$REF" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}')}"
+          DAY="${INPUT_DAY:-$(echo "$REF" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}(-[a-z]+)?')}"
           echo "DAY=$DAY" >> "$GITHUB_ENV"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

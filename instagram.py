@@ -1,4 +1,6 @@
 """Publish a carousel with the official Instagram API (Unified Login)."""
+import json
+import re
 import time
 
 import requests
@@ -88,7 +90,10 @@ class Instagram:
             self.sleep(10)
         raise InstagramError("Instagram took longer than 5 minutes to process the media.")
 
-    def publish(self, image_urls, alt_texts, caption, ai_generated):
+    def publish(self, image_urls, alt_texts, caption, ai_generated, collaborators=()):
+        names = [name.lstrip("@") for name in collaborators]
+        if len(names) > 3 or not all(re.fullmatch(r"[A-Za-z0-9._]{1,30}", name) for name in names):
+            raise InstagramError(f"Use at most 3 valid Instagram usernames as collaborators, not: {names}")
         user = self.account_id()
         existing = self.find_recent(user, caption)
         if existing:
@@ -100,7 +105,8 @@ class Instagram:
                               is_carousel_item="true")["id"]
             self.wait_until_ready(child)
             children.append(child)
-        carousel = self.call("POST", f"{user}/media", media_type="CAROUSEL", caption=caption,
+        extra = {"collaborators": json.dumps(names)} if names else {}
+        carousel = self.call("POST", f"{user}/media", media_type="CAROUSEL", caption=caption, **extra,
                              children=",".join(children),
                              is_ai_generated="true" if ai_generated else "false")["id"]
         self.wait_until_ready(carousel)
