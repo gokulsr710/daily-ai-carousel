@@ -17,13 +17,12 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from instagram import Instagram
-from news import collect, recent_headlines, used_links
+from news import collect, recent_headlines
 from render import alt_texts, render
 from writer import SYSTEM, Draft, build_post, listing, write
 
 CONFIG = json.loads(Path("config.json").read_text("utf-8"))
 WORK = Path(".work")
-SENT = WORK / "sent"  # Copies of uploaded drafts, which are not on the main branch until approved.
 
 
 def load(day):
@@ -60,6 +59,19 @@ def edition():
     return max(started)[1]
 
 
+def uploaded_today(day):
+    """Today's uploaded drafts by name, approved or not, read from their branches on GitHub."""
+    git("fetch", "--quiet", "origin", "+refs/heads/draft/*:refs/remotes/origin/draft/*", tries=3)
+    read = {"check": True, "capture_output": True, "encoding": "utf-8"}
+    refs = subprocess.run(["git", "for-each-ref", "--sort=creatordate", "--format=%(refname)",
+                           f"refs/remotes/origin/draft/{day}-*"], **read).stdout.split()
+    posts = {}
+    for ref in refs:
+        name = re.search(r"draft/(\d{4}-\d{2}-\d{2}(-[a-z]+)?)-", ref)[1]
+        posts[name] = json.loads(subprocess.run(["git", "show", f"{ref}:posts/{name}/post.json"], **read).stdout)
+    return posts
+
+
 def gather():
     """Recent stories and headlines to avoid, counting today's drafts that await approval."""
     day = today()
@@ -67,13 +79,9 @@ def gather():
     if Path("published", f"{name}.json").exists():
         raise SystemExit(f"{name} was already posted. No draft this time.")
     # A newer draft replaces the waiting one of the same edition, so that one may be repeated.
-    waiting = [f.parent.name for f in SENT.glob(f"{day}-*/post.json") if f.parent.name != name]
-    skip, covered = set(), recent_headlines(day)
-    for other in waiting:
-        skip |= used_links(SENT, other)
-        covered += [s["headline"] for s in
-                    json.loads((SENT / other / "post.json").read_text("utf-8"))["stories"]]
-    return name, collect(CONFIG, skip=skip), list(dict.fromkeys(covered))
+    waiting = [s for other, post in uploaded_today(day).items() if other != name for s in post["stories"]]
+    covered = recent_headlines(day) + [s["headline"] for s in waiting]
+    return name, collect(CONFIG, skip={s["link"] for s in waiting}), list(dict.fromkeys(covered))
 
 
 def save_draft(content, day):
@@ -123,7 +131,6 @@ def assemble():
 def submit():
     """Upload the draft on its own branch. GitHub then opens the approval request."""
     day = (WORK / "day.txt").read_text("utf-8")
-    post = load(day)
     branch = f"draft/{day}-{datetime.now():%H%M%S}"
     git("switch", "--quiet", "-c", branch)
     try:
@@ -132,7 +139,6 @@ def submit():
         git("push", "--quiet", "origin", branch, tries=3)
     finally:
         git("switch", "--quiet", "main")
-    save(SENT / day / "post.json", post)
     (WORK / "day.txt").unlink()
     print(f"Uploaded {branch}. GitHub will open the approval request in a minute or two.")
 

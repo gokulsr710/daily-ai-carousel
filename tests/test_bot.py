@@ -215,13 +215,25 @@ def test_edition_follows_the_clock(monkeypatch, hour, expected):
 
 
 def test_evening_avoids_the_waiting_morning_draft(monkeypatch, tmp_path):
+    def run(*args):
+        bot.subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@e.com", *args], check=True)
+
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(bot, "today", lambda: "2026-12-17")
     monkeypatch.setattr(bot, "edition", lambda: "evening")
     monkeypatch.setattr(bot, "collect", lambda config, skip: skip)
+    run("init", "--quiet", "--bare", "remote.git")
+    run("init", "--quiet", "-b", "main")
+    run("remote", "add", "origin", "remote.git")
+    run("commit", "--quiet", "--allow-empty", "-m", "start")
     for name in ("2026-12-16-evening", "2026-12-17-morning", "2026-12-17-evening"):
-        bot.save(bot.SENT / name / "post.json", {"stories": [{"headline": name, "link": name}]})
-    assert bot.gather() == ("2026-12-17-evening", {"2026-12-17-morning"}, ["2026-12-17-morning"])
+        run("switch", "--quiet", "-c", f"draft/{name}-101500", "main")
+        bot.save(bot.Path("posts", name, "post.json"), {"stories": [{"headline": f"{name} é", "link": name}]})
+        run("add", "posts")
+        run("commit", "--quiet", "-m", name)
+        run("push", "--quiet", "origin", "HEAD")
+    run("switch", "--quiet", "main")
+    assert bot.gather() == ("2026-12-17-evening", {"2026-12-17-morning"}, ["2026-12-17-morning é"])
     bot.save(bot.Path("published", "2026-12-17-evening.json"), {})
     with pytest.raises(SystemExit, match="already posted"):
         bot.gather()

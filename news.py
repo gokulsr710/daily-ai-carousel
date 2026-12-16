@@ -22,10 +22,10 @@ def longest_text(entry):
     return max((clean(t) for t in texts), key=len)
 
 
-def used_links(posts_dir, pattern="*"):
+def used_links(posts_dir):
     """Links in earlier drafts that reached the main branch, so stories do not repeat."""
     links = set()
-    for file in Path(posts_dir).glob(f"{pattern}/post.json"):
+    for file in Path(posts_dir).glob("*/post.json"):
         links.update(s["link"] for s in json.loads(file.read_text("utf-8"))["stories"])
     return links
 
