@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-17",
+  "edition": "morning",
+  "template": "canva-red",
+  "cover_title": "Google to pay $1 billion over children's data claims",
+  "stories": [
+    {
+      "headline": "Google to pay $1 billion to settle claims over children's data",
+      "body": "US regulator FTC claimed Google deceptively rolled out Gemini to under-13s and improperly collected children's data. Google will also let parents and schools use its search engine without AI mode.",
+      "why_it_matters": "Families and schools get a way to avoid AI in search, which Google had earlier called non-negotiable.",
+      "source": "Ars Technica",
+      "link": "https://arstechnica.com/tech-policy/2026/12/google-will-pay-1b-ftc-settlement-let-kids-opt-out-of-ai-in-schools/"
+    },
+    {
+      "headline": "Meta to limit teens to two hours on Instagram and Facebook",
+      "body": "The limit covers usage across both apps and starts next year. Meta is also adding teen safety features, including 15-minute break reminders. The changes come after an $18 billion settlement.",
+      "why_it_matters": "Teens could end up scrolling less, and other apps may face pressure to set similar limits.",
+      "source": "TechCrunch",
+      "link": "https://techcrunch.com/2026/12/16/meta-adds-teen-safety-features-including-15-minute-break-reminders-after-18b-settlement/"
+    },
+    {
+      "headline": "India tests parachutes meant to bring Gaganyaan astronauts home",
+      "body": "The Indian Air Force carried out a high-precision airdrop from an IL-76 aircraft, working with ISRO and DRDO. The successful test checked systems designed to return the astronauts safely to Earth.",
+      "why_it_matters": "Astronauts depend on parachutes for a safe return, so tests like this matter before any crewed flight.",
+      "source": "Firstpost",
+      "link": "https://www.firstpost.com/tech/gaganyaan-mission-iaf-successfully-tests-parachute-system-to-bring-astronauts-back-to-earth-14067231.html"
+    }
+  ],
+  "caption": "Google has agreed to pay $1 billion to settle US claims about Gemini and children's data. Meta is setting a two-hour limit for teens on Instagram and Facebook. And India has tested the parachute system for its Gaganyaan astronauts. Should apps limit how long teenagers can use them?\n\nSources: Ars Technica, TechCrunch, Firstpost\n\n#technews #technology #gadgets #AI"
+}
