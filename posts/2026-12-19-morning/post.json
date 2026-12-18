@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-19",
+  "edition": "morning",
+  "template": "canva-red",
+  "cover_title": "TikTok hit with a $2 billion fine over addictive design",
+  "stories": [
+    {
+      "headline": "EU fines TikTok $2 billion over its app's addictive design",
+      "body": "The EU says TikTok failed to assess the harm its design can cause, citing infinite scroll, autoplay and personalized feeds. TikTok must make changes to protect its 189 million users in the EU, many of them minors.",
+      "why_it_matters": "It is the largest fine yet under the EU's Digital Services Act, and could push other apps to rethink endless feeds.",
+      "source": "Ars Technica",
+      "link": "https://arstechnica.com/tech-policy/2026/12/tiktok-fined-2-billion-largest-yet-under-strict-eu-tech-law/"
+    },
+    {
+      "headline": "Card-stealing code found on Lowe's, Spectrum and Vevor sites",
+      "body": "Security firm InfoHawk says altered files on the three sites sent card details to attackers as soon as shoppers entered them. Recent reports count more than 100 popular sites infected since September.",
+      "why_it_matters": "Even a well-known shopping site can be tampered with, so checking your card statements could help you spot misuse.",
+      "source": "Ars Technica",
+      "link": "https://arstechnica.com/security/2026/12/credit-card-skimmer-attacks-on-e-commerce-sites-are-back-in-a-big-way/"
+    },
+    {
+      "headline": "Indian Army introduces Pratham, a home-grown AI model",
+      "body": "Pratham is a 10-billion-parameter AI model made only for defence use, and it works offline. It is designed to analyse military information, support operational planning and protect sensitive data.",
+      "why_it_matters": "It was built without relying on foreign AI infrastructure, which could give India more control over sensitive defence data.",
+      "source": "Firstpost",
+      "link": "https://www.firstpost.com/tech/what-is-pratham-indias-first-home-grown-military-ai-model-that-works-offline-14067579.html"
+    }
+  ],
+  "caption": "The EU has handed TikTok its largest fine yet under the Digital Services Act, over design that makes the app hard to put down. Also today: card-stealing code on popular websites, and the Indian Army's own offline AI model. Would you use an app less if it had no infinite scroll?\n\nSources: Ars Technica, Firstpost\n\n#technews #technology #gadgets #AI"
+}
