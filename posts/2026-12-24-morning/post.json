@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-24",
+  "edition": "morning",
+  "template": "canva-red",
+  "cover_title": "SpaceX finally has a fully reusable rocket",
+  "stories": [
+    {
+      "headline": "SpaceX catches Starship again, completing a fully reusable rocket",
+      "body": "The launch tower's mechanical arms caught Starship on Tuesday at Starbase, Texas, ending a 22.5-hour flight. The ship circled Earth 14 times and released 24 Starlink internet satellites along the way.",
+      "why_it_matters": "Rockets that can fly again and again could make space launches far cheaper and more frequent.",
+      "source": "Ars Technica",
+      "link": "https://arstechnica.com/space/2026/12/spacex-just-seized-the-holy-grail-of-rocketry-on-the-mudflats-of-south-texas/"
+    },
+    {
+      "headline": "Apple rushes out fix for an iPhone flaw that may have been exploited",
+      "body": "Apple released urgent iPhone and iPad updates after warning that a critical flaw, which could let attackers run unauthorised code, may have been used in targeted attacks. Two other flaws raised privacy concerns.",
+      "why_it_matters": "Installing the update soon is the simplest way for iPhone and iPad owners to stay protected.",
+      "source": "Firstpost",
+      "link": "https://www.firstpost.com/tech/iphone-users-beware-your-device-could-be-at-risk-from-this-dangerous-security-flaw-14068533.html"
+    },
+    {
+      "headline": "India reportedly probes Meta for blocking rival AI agents on WhatsApp",
+      "body": "The Competition Commission of India has reportedly opened an investigation. It follows allegations that Meta shut other AI agents out of WhatsApp and added its own assistant, Muse, to gain an unfair advantage.",
+      "why_it_matters": "If the claims are upheld, WhatsApp users in India could get more choice of AI assistants.",
+      "source": "Firstpost",
+      "link": "https://www.firstpost.com/tech/india-antitrust-watchdog-cci-meta-whatsapp-rival-ai-agents-investigation-14068343.html"
+    }
+  ],
+  "caption": "SpaceX caught its Starship at the launch tower again, finishing a long push for a fully reusable rocket. Apple wants iPhone and iPad owners to update now, and India is reportedly looking into how Meta handles AI on WhatsApp. Which of these stories matters most to you?\n\nSources: Ars Technica, Firstpost\n\n#technews #technology #gadgets #AI"
+}
