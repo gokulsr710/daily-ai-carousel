@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-24",
+  "edition": "evening",
+  "template": "canva-navy",
+  "cover_title": "RBI reportedly tightens bank security checks after a breach",
+  "stories": [
+    {
+      "headline": "RBI reportedly steps up bank security checks after a breach",
+      "body": "After the Bank of Maharashtra breach, the RBI has reportedly flagged 22 exploited vulnerabilities. It wants tighter controls on banks' IT systems, internet-facing apps and outside technology providers.",
+      "why_it_matters": "Stronger checks could make it harder for attackers to break into the systems banks rely on.",
+      "source": "Firstpost",
+      "link": "https://www.firstpost.com/tech/rbi-steps-up-bank-cybersecurity-checks-after-bank-of-maharashtra-breach-flags-22-exploited-vulnerabilities-report-14068651.html"
+    },
+    {
+      "headline": "Tesla delivers its first Cybercab to a private customer",
+      "body": "The two-seater robotaxi has no steering wheel or pedals. Tesla made the delivery even though a US federal investigation into whether the vehicle meets safety standards is still under way.",
+      "why_it_matters": "What investigators decide could affect how soon more people can own cars without driver controls.",
+      "source": "TechCrunch",
+      "link": "https://techcrunch.com/2026/12/23/tesla-delivers-its-first-cybercab-to-a-private-customer/"
+    },
+    {
+      "headline": "NASA plans emergency spacewalks to fix space station cooling",
+      "body": "One of the space station's two main cooling loops stopped working on Monday. Astronauts will make two, possibly three, spacewalks to restore it. NASA says the crew is safe and the other loop is working fine.",
+      "why_it_matters": "Without a way to shed heat, the station's electrical equipment could overheat and power could fail.",
+      "source": "Ars Technica",
+      "link": "https://arstechnica.com/space/2026/12/nasa-schedules-emergency-spacewalks-for-space-station-due-to-thermal-issue/"
+    }
+  ],
+  "caption": "India's central bank is reportedly asking banks to tighten their cyber defences after the Bank of Maharashtra breach. Also today: Tesla hands a car with no steering wheel to a private customer, and NASA prepares emergency spacewalks to fix the space station's cooling. Would you ride in a car with no steering wheel or pedals?\n\nSources: Firstpost, TechCrunch, Ars Technica\n\n#technews #technology #gadgets #AI"
+}
