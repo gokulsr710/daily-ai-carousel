@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-25",
+  "edition": "morning",
+  "template": "canva-red",
+  "cover_title": "Why Bank of India has restricted online banking",
+  "stories": [
+    {
+      "headline": "Bank of India restricts online banking amid cyberattack attempts",
+      "body": "The public sector bank has limited internet banking, mobile banking transactions and QR payments amid repeated attack attempts. Days earlier, it suspended mobile banking at its Uganda unit after an unauthorised access attempt.",
+      "why_it_matters": "Customers who rely on the bank's app or QR payments may need another way to pay for now.",
+      "source": "Firstpost",
+      "link": "https://www.firstpost.com/tech/bank-of-india-suspends-online-banking-services-amid-repeated-cyberattack-attempts-14068964.html"
+    },
+    {
+      "headline": "Court halts sales of Meta's smart glasses in the Netherlands",
+      "body": "The judge found Meta lacks safeguards for other people's privacy and breaks EU data rules when processing camera footage. It must also stop using recordings of Dutch residents to train AI. Penalties could reach €10 million.",
+      "why_it_matters": "The ruling could push makers of camera glasses to do more to protect people who never agreed to be filmed.",
+      "source": "The Verge",
+      "link": "https://www.theverge.com/tech/1062676/meta-glasses-ban-sales-court-netherlands"
+    },
+    {
+      "headline": "Proposed rules could let WhatsApp work with Arattai",
+      "body": "Policymakers' proposed rules seek to make messaging services work with one another. They would also place new obligations on VPN providers, OTT platforms, e-commerce companies and online advertising services.",
+      "why_it_matters": "If adopted, the rules might let you message people on other apps without switching.",
+      "source": "Firstpost",
+      "link": "https://www.firstpost.com/tech/whatsapp-to-work-with-arattai-soon-heres-how-policymakers-plan-to-strengthen-digital-security-14068953.html"
+    }
+  ],
+  "caption": "Bank of India has restricted online banking services amid repeated cyberattack attempts. A Dutch court has told Meta to stop selling its smart glasses in the Netherlands, and proposed rules could make messaging apps work with each other. Swipe for the key facts. Would you want to message Arattai users from WhatsApp?\n\nSources: Firstpost, The Verge\n\n#technews #technology #gadgets #AI"
+}
