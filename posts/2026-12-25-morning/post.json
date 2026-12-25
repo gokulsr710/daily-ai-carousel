@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-25",
+  "edition": "morning",
+  "template": "canva-red",
+  "cover_title": "Why Bank of India has restricted its online banking",
+  "stories": [
+    {
+      "headline": "Bank of India restricts online banking amid cyberattack attempts",
+      "body": "The public sector bank has limited internet banking, mobile transactions and QR payments amid repeated cyberattack attempts. Days earlier, it suspended mobile banking at its Uganda arm after an unauthorised access attempt.",
+      "why_it_matters": "Customers may need other ways to pay or move money until normal access returns.",
+      "source": "Firstpost",
+      "link": "https://www.firstpost.com/tech/bank-of-india-suspends-online-banking-services-amid-repeated-cyberattack-attempts-14068964.html"
+    },
+    {
+      "headline": "Proposed rules could let WhatsApp work with rival apps like Arattai",
+      "body": "Policymakers have proposed rules that seek to make messaging services work with one another. The plan would also put new obligations on VPN providers, OTT platforms, e-commerce companies and online advertising services.",
+      "why_it_matters": "If the rules are adopted, people might be able to message friends on another app without switching to it.",
+      "source": "Firstpost",
+      "link": "https://www.firstpost.com/tech/whatsapp-to-work-with-arattai-soon-heres-how-policymakers-plan-to-strengthen-digital-security-14068953.html"
+    },
+    {
+      "headline": "Dutch court orders Meta to stop selling its smart glasses",
+      "body": "The sales ban covers the Netherlands. The judge found Meta failed to protect other people's privacy and broke EU data rules. It must also stop using recordings of Dutch residents to train AI, or face penalties of up to €10 million.",
+      "why_it_matters": "The ruling could add pressure on makers of camera glasses to protect people who never agreed to be filmed.",
+      "source": "The Verge",
+      "link": "https://www.theverge.com/tech/1062676/meta-glasses-ban-sales-court-netherlands"
+    }
+  ],
+  "caption": "Bank of India has restricted internet banking, mobile transactions and QR payments amid repeated cyberattack attempts. Also today: proposed rules that could let WhatsApp work with rival apps like Arattai, and a Dutch court order against Meta's smart glasses. Would you message friends across different apps if you could?\n\nSources: Firstpost, The Verge\n\n#technews #technology #gadgets #AI"
+}
