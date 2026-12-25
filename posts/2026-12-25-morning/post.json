@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-25",
+  "edition": "morning",
+  "template": "canva-red",
+  "cover_title": "Bank of India suspends online banking amid hacking attempts",
+  "stories": [
+    {
+      "headline": "Bank of India suspends online banking amid cyberattack attempts",
+      "body": "The public sector bank has restricted internet banking, mobile transactions and QR payments after repeated attack attempts. Days earlier, it suspended mobile banking at its Uganda unit over an unauthorised access attempt.",
+      "why_it_matters": "Customers may need other ways to pay or move money while these services are restricted.",
+      "source": "Firstpost",
+      "link": "https://www.firstpost.com/tech/bank-of-india-suspends-online-banking-services-amid-repeated-cyberattack-attempts-14068964.html"
+    },
+    {
+      "headline": "WhatsApp starts adding protection against future quantum computers",
+      "body": "The app is rolling out hybrid post-quantum encryption on Android, iOS and the web. It is designed to guard messages against possible threats from future quantum computers, and it turns on automatically.",
+      "why_it_matters": "Your private chats could stay protected for longer, without you changing any settings.",
+      "source": "Firstpost",
+      "link": "https://www.firstpost.com/tech/whatsapp-rolls-out-post-quantum-encryption-what-it-means-for-your-chats-and-do-you-need-to-enable-it-14069023.html"
+    },
+    {
+      "headline": "Dutch court orders Meta to stop selling its smart glasses",
+      "body": "The judge found Meta failed to protect other people's privacy and broke EU data rules. It must also stop using recordings of Dutch residents to train AI. After January 18, it could face penalties of up to €10 million.",
+      "why_it_matters": "The ruling could add pressure on makers of camera glasses to protect people who never agreed to be filmed.",
+      "source": "The Verge",
+      "link": "https://www.theverge.com/tech/1062676/meta-glasses-ban-sales-court-netherlands"
+    }
+  ],
+  "caption": "Bank of India has restricted its online banking services amid repeated cyberattack attempts. WhatsApp is adding encryption built with future quantum computers in mind, and a Dutch court has told Meta to stop selling its smart glasses in the Netherlands. Do you keep a backup way to pay when your banking app is down?\n\nSources: Firstpost, The Verge\n\n#technews #technology #gadgets #AI"
+}
