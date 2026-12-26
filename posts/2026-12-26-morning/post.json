@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-26",
+  "edition": "morning",
+  "template": "canva-red",
+  "cover_title": "WhatsApp is preparing your chats for quantum computers",
+  "stories": [
+    {
+      "headline": "WhatsApp rolls out encryption built for the quantum computer era",
+      "body": "WhatsApp is adding hybrid post-quantum encryption to private chats on Android, iOS and the web. It is designed to guard messages against possible threats from future quantum computers. It turns on automatically.",
+      "why_it_matters": "Your chats could be better protected against future quantum computers, with no settings to change.",
+      "source": "Firstpost",
+      "link": "https://www.firstpost.com/tech/whatsapp-rolls-out-post-quantum-encryption-what-it-means-for-your-chats-and-do-you-need-to-enable-it-14069023.html"
+    },
+    {
+      "headline": "India to share its mule-account detection know-how with UK: report",
+      "body": "India will reportedly share its experience with MuleHunter.ai, an RBI Innovation Hub tool that uses AI to flag possible money-mule accounts. Both nations are deepening ties against money laundering and cyber-enabled crime.",
+      "why_it_matters": "Spotting mule accounts, which are used to move illegal money, could make it harder for criminals to cash out.",
+      "source": "Firstpost",
+      "link": "https://www.firstpost.com/tech/india-uk-ai-banking-surveillance-money-laundering-mulehunter-14068981.html"
+    },
+    {
+      "headline": "Roblox to pay $75 million to settle Texas child safety lawsuit",
+      "body": "Roblox will pay $75 million to settle a child safety lawsuit in Texas. The deal also requires it to make changes that protect children from sexual predators, inappropriate content and other online harms.",
+      "why_it_matters": "Children on Roblox could get stronger protection, though the effect depends on how the changes are carried out.",
+      "source": "TechCrunch",
+      "link": "https://techcrunch.com/2026/12/24/roblox-to-pay-75m-to-settle-texas-child-safety-lawsuit/"
+    }
+  ],
+  "caption": "WhatsApp is adding a new layer of encryption designed with future quantum computers in mind. India will reportedly share its experience of spotting money-mule accounts with the UK. And Roblox will pay $75 million to settle a child safety lawsuit in Texas. Which of these stories matters most to you?\n\nSources: Firstpost, TechCrunch\n\n#technews #technology #gadgets #AI"
+}
