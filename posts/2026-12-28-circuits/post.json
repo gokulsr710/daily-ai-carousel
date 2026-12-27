@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-28",
+  "edition": "circuits",
+  "handle": "@gr.tech.circuits",
+  "template": "white",
+  "cover_title": "Samsung and TSMC plan nearly $119 billion in US chip plants",
+  "stories": [
+    {
+      "headline": "Samsung and TSMC plan nearly $119 billion more for US chipmaking",
+      "body": "The money would help build four more leading-edge plants in Texas. Samsung plans three and extra chip packaging for $96 billion, and TSMC one site for $22.6 billion, with more than 2,000 high-tech jobs.",
+      "why_it_matters": "More advanced chips could be made in the US, which may shift where suppliers and engineers find work.",
+      "source": "eeNews Europe",
+      "link": "https://www.eenewseurope.com/en/semi-backs-samsung-and-tsmcs-119-billion-us-chip-expansion/"
+    },
+    {
+      "headline": "Seeed launches a tiny RISC-V board for about one dollar",
+      "body": "The XIAO CH32X035 has a 48 MHz RISC-V microcontroller, 18 input/output pins, USB-C and a programmable RGB LED. It has no wireless, and only 20 KB of SRAM and 62 KB of flash memory.",
+      "why_it_matters": "A board this cheap could make it easier for students to try RISC-V programming.",
+      "source": "CNX Software",
+      "link": "https://www.cnx-software.com/2026/12/27/xiao-ch32x035-a-tiny-one-dollar-usb-c-risc-v-development-board/"
+    },
+    {
+      "headline": "New Synaptics satellite chip is built for watches and trackers",
+      "body": "The SYN4780 is made on a 5 nm process and can track location using as little as 2.5 mW in its very-low-power mode. It supports seven satellite systems, including GPS and NavIC, on two frequency bands.",
+      "why_it_matters": "Lower power use could help small wearables track location without draining the battery as fast.",
+      "source": "Embedded.com",
+      "link": "https://www.embedded.com/synaptics-launches-ultra-low-power-dual-frequency-gnss-ic/"
+    }
+  ],
+  "caption": "Samsung and TSMC are planning nearly $119 billion more for US chipmaking. Also today: a RISC-V board that costs about a dollar, and a low-power satellite chip that supports NavIC. Which one would you like explained in more detail?\n\nSources: eeNews Europe, CNX Software, Embedded.com\n\n#VLSI #embeddedsystems #semiconductor #electronics #ECE",
+  "tag": "news"
+}
