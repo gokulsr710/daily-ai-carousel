@@ -44,6 +44,7 @@ jobs:
       - name: Post to Instagram
         env:
           INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+          INSTAGRAM_TOKEN_CIRCUITS: ${{ secrets.INSTAGRAM_TOKEN_CIRCUITS }}
         run: python bot.py publish "$DAY" "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$(git rev-parse HEAD)"
       - name: Record that it was posted
         run: |

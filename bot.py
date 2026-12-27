@@ -272,7 +272,9 @@ def review_text(day, image_base):
 
 def instagram(page):
     config = settings(page)
-    return Instagram(os.environ["INSTAGRAM_TOKEN"], config["api_version"], config["handle"])
+    # Meta makes one token per account. A page without its own secret uses the main one.
+    token = page and os.environ.get(f"INSTAGRAM_TOKEN_{page.upper()}") or os.environ["INSTAGRAM_TOKEN"]
+    return Instagram(token, config["api_version"], config["handle"])
 
 
 def check():

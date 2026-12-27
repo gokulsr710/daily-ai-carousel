@@ -313,20 +313,23 @@ def test_posts_go_to_their_own_account(monkeypatch, tmp_path):
 
     class Fake:
         def __init__(self, token, version, handle):
-            used.append(handle)
+            used.append((token, handle))
 
         def publish(self, *args):
             return {"id": "1"}
 
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setenv("INSTAGRAM_TOKEN", "t")
+    monkeypatch.setenv("INSTAGRAM_TOKEN", "main")
+    monkeypatch.setenv("INSTAGRAM_TOKEN_CIRCUITS", "own")
     monkeypatch.setattr(bot, "Instagram", Fake)
     for name in ("2026-12-28-circuits", "2026-12-28-evening"):
         # A handle edited into the draft must not redirect the post.
         bot.save(bot.Path("posts", name, "post.json"),
                  {"cover_title": "c", "caption": "c", "stories": [], "handle": "@someone.else"})
         bot.publish(name, "https://e.com")
-    assert used == ["@_gr_tech_circuits", "@gr.techupdates"]
+    monkeypatch.setenv("INSTAGRAM_TOKEN_CIRCUITS", "")  # What GitHub passes for a missing secret
+    bot.instagram("circuits")
+    assert used == [("own", "@_gr_tech_circuits"), ("main", "@gr.techupdates"), ("main", "@_gr_tech_circuits")]
 
 
 def test_reading_stays_on_the_reference_sites(monkeypatch):

@@ -18,3 +18,4 @@ jobs:
       - run: python bot.py check
         env:
           INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+          INSTAGRAM_TOKEN_CIRCUITS: ${{ secrets.INSTAGRAM_TOKEN_CIRCUITS }}

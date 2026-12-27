@@ -95,9 +95,9 @@ news one day and a lesson the next. Settings that a page does not have come from
 
 - Its drafts use the same commands with the page's name, such as `bot.py brief circuits`, and appear in
   the same list of approval requests and on the same phone page.
-- The `INSTAGRAM_TOKEN` must cover both accounts. Add the second account as an **Instagram Tester**,
-  generate a new token that includes both, and replace the secret. **3. Check Instagram connection**
-  then lists both.
+- It has its own token. Add the account as an **Instagram Tester**, generate a token next to its name,
+  and save it as the secret `INSTAGRAM_TOKEN_CIRCUITS`. Leave `INSTAGRAM_TOKEN` as it is. **3. Check
+  Instagram connection** then lists both accounts.
 - Lessons may only cite `reference_sites`. Check them before posting: a wrong lesson can damage parts.
 
 ## When something goes wrong
