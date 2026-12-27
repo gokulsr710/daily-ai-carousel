@@ -26,7 +26,7 @@
   ],
   "pages": {
     "circuits": {
-      "handle": "@gr.tech.circuits",
+      "handle": "@_gr_tech_circuits",
       "series_name": "VLSI & Embedded",
       "tagline": "Chip news and electronics lessons on alternate days",
       "audience": "electronics engineering students and hobbyists, many of them in India",

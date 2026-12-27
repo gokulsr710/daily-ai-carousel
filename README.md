@@ -90,7 +90,7 @@ To change the times, edit the scheduled task in the Claude app.
 
 ## A second Instagram page
 
-`pages` in `config.json` holds further pages. `circuits` posts to @gr.tech.circuits: chip and embedded
+`pages` in `config.json` holds further pages. `circuits` posts to @_gr_tech_circuits: chip and embedded
 news one day and a lesson the next. Settings that a page does not have come from the main page.
 
 - Its drafts use the same commands with the page's name, such as `bot.py brief circuits`, and appear in

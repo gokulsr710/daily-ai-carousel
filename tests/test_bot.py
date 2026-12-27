@@ -271,7 +271,7 @@ def lesson(count=4, **over):
 
 
 def test_circuits_page_has_its_own_account_and_shares_the_rest():
-    assert CIRCUITS["handle"] == "@gr.tech.circuits" and bot.CONFIG["handle"] == "@gr.techupdates"
+    assert CIRCUITS["handle"] == "@_gr_tech_circuits" and bot.CONFIG["handle"] == "@gr.techupdates"
     assert CIRCUITS["api_version"] == bot.CONFIG["api_version"]
     assert bot.page_of("2026-12-28-circuits") == "circuits"
     assert bot.page_of("2026-12-28-morning") is None and bot.page_of("2026-12-16") is None
@@ -326,7 +326,7 @@ def test_posts_go_to_their_own_account(monkeypatch, tmp_path):
         bot.save(bot.Path("posts", name, "post.json"),
                  {"cover_title": "c", "caption": "c", "stories": [], "handle": "@someone.else"})
         bot.publish(name, "https://e.com")
-    assert used == ["@gr.tech.circuits", "@gr.techupdates"]
+    assert used == ["@_gr_tech_circuits", "@gr.techupdates"]
 
 
 def test_reading_stays_on_the_reference_sites(monkeypatch):
