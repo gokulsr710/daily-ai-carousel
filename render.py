@@ -16,7 +16,12 @@ NARROW = "\"%«»¼½¾“”…"
 
 
 def font(weight, size):
-    """Serif weights are Regular, Bold and Black; sans weights are SansMedium, SansBold and SansExtraBold."""
+    """Serif weights are Regular, Bold and Black; sans weights are SansMedium, SansBold and SansExtraBold.
+
+    Files in the fonts folder go by their own names, such as Poppins-Bold.
+    """
+    if weight.startswith(("Poppins", "Tinos")):
+        return ImageFont.truetype(Path(__file__).with_name("fonts") / f"{weight}.ttf", size)
     if weight.startswith("Sans"):
         return ImageFont.truetype(Path(sans.font_directory, f"Manrope-{weight[4:]}.ttf"), size)
     return ImageFont.truetype(Path(serif.font_directory, f"SourceSerifPro-{weight}.ttf"), size)
@@ -24,7 +29,7 @@ def font(weight, size):
 
 def place(text, face):
     """Split a line into pieces with their x offsets, giving the NARROW characters enough room."""
-    if face.getname()[0].startswith("Manrope"):
+    if not face.getname()[0].startswith("Source Serif"):
         return [(0, text)], face.getlength(text)
     x, pieces = 0, []
     for piece in re.findall(f"[{NARROW}]|[^{NARROW}]+", text):
@@ -129,7 +134,7 @@ class Newspaper:
         arrow(draw, W - M - 46, 1284, 43, "white")
         return image
 
-    def story(self, story, number, count):
+    def story(self, story, number, count, config):
         image, draw = page()
         self.header(draw, story["source"], f"{number} of {count}")
         y = draw_lines(draw, M, 186, fit(story["headline"], "Bold", INNER, 400, 108, 60, 1.04), INK)
@@ -205,7 +210,7 @@ class Cards(Modern):
         self.foot(image, draw, post, day)
         return image
 
-    def story(self, story, number, count):
+    def story(self, story, number, count, config):
         image, draw = page(self.back)
         width = (INNER - 16 * (count - 1)) / count
         for n in range(count):
@@ -234,7 +239,7 @@ class Split(Modern):
         self.foot(image, draw, post, day)
         return image
 
-    def story(self, story, number, count):
+    def story(self, story, number, count, config):
         image, draw = page(self.back)
         draw.rectangle((0, 0, W, 560), fill=self.accent)
         self.top(draw, story["source"], f"{number} of {count}", self.on_accent)
@@ -261,7 +266,7 @@ class Numbers(Modern):
         self.foot(image, draw, post, day)
         return image
 
-    def story(self, story, number, count):
+    def story(self, story, number, count, config):
         image, draw = page(self.back)
         self.giant(draw, str(number))
         self.top(draw, story["source"], f"{number} of {count}", self.accent)
@@ -302,7 +307,7 @@ class Canva(Modern):
         draw.text((W - M - 140, 1202), "Swipe", font=font("SansBold", 34), fill=self.soft, anchor="rm")
         return image
 
-    def story(self, story, number, count):
+    def story(self, story, number, count, config):
         image, draw = self.canvas()
         draw.text((M, 124), story["source"], font=font("SansExtraBold", 36), fill=self.label, anchor="lm")
         draw.text((W - M, 124), f"{number} of {count}", font=font("SansMedium", 34), fill=self.soft, anchor="rm")
@@ -361,7 +366,63 @@ class Circuit(Canva):
         trace([(M, 1290), (300, 1290), (340, 1250), (620, 1250)], self.accent if bright else self.surface)
 
 
+class White:
+    """Off-white with large serif headlines, rebuilt from the owner's "White Simple Carousel" in Canva."""
+
+    paper, ink, accent = "#F9F9F9", "#000000", "#8C52FF"
+    margin = 108
+    inner = W - 2 * margin
+
+    def frame(self, config, left, right, corner="SWIPE"):
+        image, draw = page(self.paper)
+        end = W - self.margin
+        draw.text((self.margin, 125), left, font=font("Poppins-Regular", 34), fill=self.ink, anchor="lm")
+        draw.text((end, 125), right, font=font("Poppins-Bold", 34), fill=self.accent, anchor="rm")
+        draw.text((self.margin, 1236), config["handle"], font=font("Poppins-MediumItalic", 32), fill=self.ink, anchor="ls")
+        if corner:
+            draw.text((end, 1236), corner, font=font("Poppins-BoldItalic", 32), fill=self.ink, anchor="rs")
+        else:  # A bookmark
+            draw.polygon([(end - 40, 1180), (end, 1180), (end, 1240), (end - 20, 1222), (end - 40, 1240)],
+                         fill=self.accent)
+        return image, draw
+
+    def cover(self, post, config, day):
+        label = f"#{post['edition'].capitalize()}" if post.get("edition") else f"#{day.split()[-1]}"
+        image, draw = self.frame(config, "", label)
+        draw.text((self.margin, 125), config["series_name"], font=font("Poppins-Bold", 48), fill=self.ink, anchor="lm")
+        title = fit(post["cover_title"], "Tinos-Regular", self.inner, 790, 214, 90, 0.95)
+        y = draw_lines(draw, self.margin, 250, title, self.ink)
+        draw.text((self.margin, y + 46), day, font=font("Poppins-LightItalic", 38), fill=self.ink)
+        return image
+
+    def story(self, story, number, count, config):
+        image, draw = self.frame(config, story["source"], f"{number}/{count}")
+        headline = fit(story["headline"], "Tinos-Regular", self.inner, 350, 150, 66, 0.96)
+        y = draw_lines(draw, self.margin, 200, headline, self.ink) + 34
+        draw_lines(draw, self.margin, y,
+                   fit(story["body"], "Poppins-LightItalic", self.inner, 916 - y, 44, 30, 1.32), self.ink)
+        draw.text((self.margin, 940), "Why it matters", font=font("Poppins-Bold", 38), fill=self.accent)
+        draw_lines(draw, self.margin, 998,
+                   fit(story["why_it_matters"], "Poppins-MediumItalic", self.inner, 166, 40, 28, 1.32), self.ink)
+        return image
+
+    def closing(self, post, config):
+        image, draw = self.frame(config, config["series_name"], "Sources", corner=None)
+        title = fit("Don\u2019t forget to save this post", "Tinos-Regular", self.inner, 300, 150, 90, 0.96)
+        y = draw_lines(draw, self.margin, 200, title, self.ink) + 60
+        step = min((1090 - y) / len(post["stories"]), 200)
+        for story in post["stories"]:
+            draw.text((self.margin, y), story["source"], font=font("Poppins-Bold", 28), fill=self.accent)
+            draw_lines(draw, self.margin, y + 38,
+                       fit(story["headline"], "Poppins-Regular", self.inner, step - 50, 36, 20, 1.28), self.ink)
+            y += step
+        draw.text((self.margin, 1190), "Follow for more, every morning and evening:",
+                  font=font("Poppins-LightItalic", 28), fill=self.ink, anchor="ls")
+        return image
+
+
 TEMPLATES = {
+    "white": White(),
     "canva-red": Halftone("#000000", "#3A3733", "#E9E1D7", "#B5ADA3", "#C92222", "#FFFFFF",
                           label="#F0483E", panel="#E3DACF", on_panel="#14110F", panel_title="#14110F"),
     "canva-navy": Circuit("#0A1424", "#1E3560", "#FFFFFF", "#B4C1D8", "#00E5FF", "#04202A",
@@ -378,7 +439,7 @@ def render(post, config, folder):
     day = date.fromisoformat(post["date"])
     count = len(post["stories"])
     slides = [look.cover(post, config, f"{day:%A}, {day.day} {day:%B} {day.year}")]
-    slides += [look.story(s, n, count) for n, s in enumerate(post["stories"], 1)]
+    slides += [look.story(s, n, count, config) for n, s in enumerate(post["stories"], 1)]
     slides.append(look.closing(post, config))
     paths = []
     for n, slide in enumerate(slides, 1):

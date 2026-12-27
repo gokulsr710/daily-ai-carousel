@@ -178,7 +178,8 @@ def test_longest_allowed_text_fits_and_overlong_is_refused(tmp_path, template, c
         render(post, CONFIG, tmp_path)
 
 
-@pytest.mark.parametrize("weight", ["Regular", "Bold", "SansMedium", "SansBold", "SansExtraBold"])
+@pytest.mark.parametrize("weight", ["Regular", "Bold", "SansMedium", "SansBold", "SansExtraBold",
+                                    "Tinos-Regular", "Poppins-LightItalic", "Poppins-MediumItalic"])
 def test_no_character_overlaps_the_next(weight):
     face = font(weight, 46)
     for char in NARROW + "abf0$€£’&":

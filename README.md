@@ -82,7 +82,7 @@ Instagram by approving drafts, so do not share it. If you lose the phone, delete
 | `mark_as_ai_generated` | Adds Instagram's AI label to the post |
 | `model` | Claude model used when writing through the API |
 
-Templates: `canva-red` and `canva-navy` (rebuilt from the Canva account; editing the design in Canva
+Templates: `white` (off-white and purple, from the Canva design), `canva-red` and `canva-navy` (rebuilt from the Canva account; editing the design in Canva
 does not change them), `cards` (navy and mint), `split` (black and orange), `numbers` (purple and lime) and
 `front-page` (newspaper, white and red). To change one draft only, edit `template` in its `post.json`.
 

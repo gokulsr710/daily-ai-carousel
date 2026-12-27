@@ -4,8 +4,8 @@
   "timezone": "Asia/Kolkata",
   "stories_per_post": 3,
   "editions": {
-    "morning": {"from_hour": 0, "template": "canva-red"},
-    "evening": {"from_hour": 15, "template": "canva-navy"}
+    "morning": {"from_hour": 0, "template": "white"},
+    "evening": {"from_hour": 15, "template": "white"}
   },
   "max_age_hours": 48,
   "hashtags": ["technews", "technology", "gadgets", "AI"],
