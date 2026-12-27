@@ -1,6 +1,10 @@
 {
   "handle": "@gr.techupdates",
   "series_name": "General Tech Updates",
+  "tagline": "New stories every morning and evening",
+  "audience": "curious non-experts, many of them in India",
+  "subject": "technology",
+  "scope": "Cover the whole of technology, such as phones and gadgets, apps, security, space, companies and AI: at most one story may be mainly about AI, unless too few others are newsworthy.",
   "timezone": "Asia/Kolkata",
   "stories_per_post": 3,
   "editions": {
@@ -19,5 +23,39 @@
     {"name": "The Verge", "url": "https://www.theverge.com/rss/index.xml"},
     {"name": "Ars Technica", "url": "https://feeds.arstechnica.com/arstechnica/index"},
     {"name": "OpenAI", "url": "https://openai.com/news/rss.xml"}
-  ]
+  ],
+  "pages": {
+    "circuits": {
+      "handle": "@gr.tech.circuits",
+      "series_name": "VLSI & Embedded",
+      "tagline": "Chip news and electronics lessons on alternate days",
+      "audience": "electronics engineering students and hobbyists, many of them in India",
+      "subject": "chips, VLSI, embedded systems or electronics",
+      "scope": "Cover chip design and VLSI, chip making and the semiconductor industry, microcontrollers, development boards and embedded software. Include India's chip industry when there is real news. Explain any term a second-year student may not know. A new board or chip counts as news; a review or a sponsored article does not.",
+      "template": "white",
+      "max_age_hours": 120,
+      "hashtags": ["VLSI", "embeddedsystems", "semiconductor", "electronics", "ECE"],
+      "feeds": [
+        {"name": "SemiWiki", "url": "https://semiwiki.com/feed/"},
+        {"name": "CNX Software", "url": "https://www.cnx-software.com/feed/"},
+        {"name": "Embedded.com", "url": "https://www.embedded.com/feed/"},
+        {"name": "ET Telecom", "url": "https://telecom.economictimes.indiatimes.com/rss/industry"},
+        {"name": "Semiconductor Engineering", "url": "https://semiengineering.com/feed/"},
+        {"name": "EE Times", "url": "https://www.eetimes.com/feed/"},
+        {"name": "eeNews Europe", "url": "https://www.eenewseurope.com/en/feed/"}
+      ],
+      "lesson_hashtags": ["VLSI", "embeddedsystems", "arduino", "esp32", "electronics"],
+      "lesson_topics": [
+        "Arduino programming tricks",
+        "VLSI and digital design basics",
+        "ESP32 programming",
+        "PCB design tips",
+        "Surprising facts about chips and electronics",
+        "Embedded C and microcontroller basics",
+        "Verilog basics",
+        "Practical circuits and components"
+      ],
+      "reference_sites": ["en.wikipedia.org", "docs.espressif.com", "learn.sparkfun.com", "docs.kicad.org", "chipverify.com", "www.chipverify.com"]
+    }
+  }
 }

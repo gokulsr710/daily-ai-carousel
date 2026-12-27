@@ -81,6 +81,8 @@ async function showPost(pull) {
   const caption = $(".caption", card), people = $(".collaborators", card), status = $(".status", card);
   const buttons = card.querySelectorAll("button");
   $("h2", card).textContent = title(name);
+  const account = /^@[A-Za-z0-9._]{1,30}$/.test(post.handle || "") ? post.handle : "Instagram";
+  $(".account", card).textContent = account;
   for (let n = 1; n <= post.stories.length + 2; n++) {
     const image = new Image();
     image.loading = n > 2 ? "lazy" : "eager";
@@ -172,7 +174,7 @@ async function showPost(pull) {
     const approved = await run(async () => {
       const collaborators = parseCollaborators(people.value);
       const invited = collaborators.length ? `\n\nCollaborators: ${collaborators.map((n) => `@${n}`).join(", ")}` : "";
-      if (!await ask(`Post this publicly on Instagram now?${invited}`, "Post now")) return false;
+      if (!await ask(`Post this publicly on ${account} now?${invited}`, "Post now")) return false;
       say(status, "Approving…");
       await save();
       await merge();

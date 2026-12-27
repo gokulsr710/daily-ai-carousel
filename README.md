@@ -88,6 +88,18 @@ does not change them), `cards` (navy and mint), `split` (black and orange), `num
 
 To change the times, edit the scheduled task in the Claude app.
 
+## A second Instagram page
+
+`pages` in `config.json` holds further pages. `circuits` posts to @gr.tech.circuits: chip and embedded
+news one day and a lesson the next. Settings that a page does not have come from the main page.
+
+- Its drafts use the same commands with the page's name, such as `bot.py brief circuits`, and appear in
+  the same list of approval requests and on the same phone page.
+- The `INSTAGRAM_TOKEN` must cover both accounts. Add the second account as an **Instagram Tester**,
+  generate a new token that includes both, and replace the secret. **3. Check Instagram connection**
+  then lists both.
+- Lessons may only cite `reference_sites`. Check them before posting: a wrong lesson can damage parts.
+
 ## When something goes wrong
 
 - **No request appeared:** check the task's latest run in the Claude app, then the runs under

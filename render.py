@@ -10,9 +10,12 @@ from PIL import Image, ImageDraw, ImageFont
 W, H, M = 1080, 1350, 84
 INNER = W - 2 * M
 PAPER, INK, ACCENT = "#FFFFFF", "#111111", "#C8102E"  # Newspaper colours
-TAGLINE = "New stories every morning and evening"
 # The serif font file gives these characters too little width, so the next letter would overlap them.
 NARROW = "\"%«»¼½¾“”…"
+
+
+# The same text layout on every computer, and no joined-up symbols in code.
+BASIC = ImageFont.Layout.BASIC
 
 
 def font(weight, size):
@@ -20,11 +23,11 @@ def font(weight, size):
 
     Files in the fonts folder go by their own names, such as Poppins-Bold.
     """
-    if weight.startswith(("Poppins", "Tinos")):
-        return ImageFont.truetype(Path(__file__).with_name("fonts") / f"{weight}.ttf", size)
+    if weight.startswith(("Poppins", "Tinos", "JetBrains")):
+        return ImageFont.truetype(Path(__file__).with_name("fonts") / f"{weight}.ttf", size, layout_engine=BASIC)
     if weight.startswith("Sans"):
-        return ImageFont.truetype(Path(sans.font_directory, f"Manrope-{weight[4:]}.ttf"), size)
-    return ImageFont.truetype(Path(serif.font_directory, f"SourceSerifPro-{weight}.ttf"), size)
+        return ImageFont.truetype(Path(sans.font_directory, f"Manrope-{weight[4:]}.ttf"), size, layout_engine=BASIC)
+    return ImageFont.truetype(Path(serif.font_directory, f"SourceSerifPro-{weight}.ttf"), size, layout_engine=BASIC)
 
 
 def place(text, face):
@@ -62,6 +65,23 @@ def fit(text, weight, width, height, largest, smallest, leading):
         if len(lines) * size * leading <= height and all(length(x, face) <= width for x in lines):
             return face, lines, size * leading
     raise ValueError(f"Text is too long for the slide, please shorten it: {text[:60]}...")
+
+
+def draw_code(image, draw, area, code, colours):
+    """Monospaced text on a rounded panel that ends at the bottom of the area. Returns the panel's top."""
+    left, top, right, bottom = area
+    lines = code.split("\n")
+    for size in range(36, 25, -1):
+        face, step = font("JetBrainsMono-Regular", size), round(size * 1.38)
+        if max(face.getlength(x) for x in lines) <= right - left - 56 and len(lines) * step + 48 <= bottom - top:
+            break
+    else:
+        raise ValueError(f"The code is too long for the slide, please shorten it: {lines[0]}")
+    top = bottom - len(lines) * step - 48
+    box(image, (left, top, right, bottom), 20, colours[0])
+    for n, line in enumerate(lines):
+        draw.text((left + 28, top + 22 + n * step), line, font=face, fill=colours[1])
+    return top
 
 
 def draw_lines(draw, x, y, fitted, fill):
@@ -155,7 +175,7 @@ class Newspaper:
             draw_lines(draw, M, y + 42, fit(story["headline"], "Bold", INNER, box - 62, 54, 24, 1.16), INK)
             y += box
         draw.rectangle((0, 1080, W, H), fill=ACCENT)
-        draw_lines(draw, M, 1118, fit(TAGLINE, "Bold", INNER, 80, 76, 40, 1.1), "white")
+        draw_lines(draw, M, 1118, fit(config["tagline"], "Bold", INNER, 80, 76, 40, 1.1), "white")
         draw_lines(draw, M, 1206, fit(f"Follow {config['handle']}", "Regular", INNER, 64, 48, 28, 1.2), "white")
         return image
 
@@ -190,7 +210,7 @@ class Modern:
             draw_lines(draw, M + 10, y + 70, fit(story["headline"], "SansBold", INNER - 20, step - 108, 48, 24, 1.2), self.text)
             y += step
         box(image, (M - 30, 1050, W - M + 30, H - 54), 32, self.accent)
-        draw_lines(draw, M + 10, 1094, fit(TAGLINE, "SansExtraBold", INNER - 20, 70, 60, 34, 1.1), self.on_accent)
+        draw_lines(draw, M + 10, 1094, fit(config["tagline"], "SansExtraBold", INNER - 20, 70, 60, 34, 1.1), self.on_accent)
         draw_lines(draw, M + 10, 1186, fit(f"Follow {config['handle']}", "SansBold", INNER - 20, 64, 44, 28, 1.2), self.on_accent)
         return image
 
@@ -324,7 +344,7 @@ class Canva(Modern):
 
     def closing(self, post, config):
         image, draw = self.canvas(bright=True)
-        y = draw_lines(draw, M, 100, fit(TAGLINE, "SansExtraBold", INNER, 190, 84, 50, 1.12), self.text) + 50
+        y = draw_lines(draw, M, 100, fit(config["tagline"], "SansExtraBold", INNER, 190, 84, 50, 1.12), self.text) + 50
         draw.text((M, y), "Sources", font=font("SansExtraBold", 38), fill=self.soft)
         y += 74
         step = min((1060 - y) / len(post["stories"]), 220)
@@ -387,7 +407,7 @@ class White:
         return image, draw
 
     def cover(self, post, config, day):
-        label = f"#{post['edition'].capitalize()}" if post.get("edition") else f"#{day.split()[-1]}"
+        label = "#" + (post.get("tag") or post.get("edition") or day.split()[-1]).capitalize()
         image, draw = self.frame(config, "", label)
         draw.text((self.margin, 125), config["series_name"], font=font("Poppins-Bold", 48), fill=self.ink, anchor="lm")
         title = fit(post["cover_title"], "Tinos-Regular", self.inner, 790, 214, 90, 0.95)
@@ -397,11 +417,15 @@ class White:
 
     def story(self, story, number, count, config):
         image, draw = self.frame(config, story["source"], f"{number}/{count}")
-        headline = fit(story["headline"], "Tinos-Regular", self.inner, 350, 150, 66, 0.96)
+        code = story.get("code")
+        headline = fit(story["headline"], "Tinos-Regular", self.inner, 220 if code else 350, 150, 66, 0.96)
         y = draw_lines(draw, self.margin, 200, headline, self.ink) + 34
+        end = 916
+        if code:
+            end = draw_code(image, draw, (self.margin, y + 90, W - self.margin, 906), code, ("#ECE6FA", "#1E1433")) - 20
         draw_lines(draw, self.margin, y,
-                   fit(story["body"], "Poppins-LightItalic", self.inner, 916 - y, 44, 30, 1.32), self.ink)
-        draw.text((self.margin, 940), "Why it matters", font=font("Poppins-Bold", 38), fill=self.accent)
+                   fit(story["body"], "Poppins-LightItalic", self.inner, end - y, 44, 30, 1.32), self.ink)
+        draw.text((self.margin, 940), story.get("note_title", "Why it matters"), font=font("Poppins-Bold", 38), fill=self.accent)
         draw_lines(draw, self.margin, 998,
                    fit(story["why_it_matters"], "Poppins-MediumItalic", self.inner, 166, 40, 28, 1.32), self.ink)
         return image
@@ -416,7 +440,7 @@ class White:
             draw_lines(draw, self.margin, y + 38,
                        fit(story["headline"], "Poppins-Regular", self.inner, step - 50, 36, 20, 1.28), self.ink)
             y += step
-        draw.text((self.margin, 1190), "Follow for more, every morning and evening:",
+        draw.text((self.margin, 1190), config["tagline"],
                   font=font("Poppins-LightItalic", 28), fill=self.ink, anchor="ls")
         return image
 
@@ -436,6 +460,8 @@ TEMPLATES = {
 
 def render(post, config, folder):
     look = TEMPLATES[post.get("template", "front-page")]
+    if not isinstance(look, White) and any(s.get("code") for s in post["stories"]):
+        raise ValueError("Only the white template can show code.")
     day = date.fromisoformat(post["date"])
     count = len(post["stories"])
     slides = [look.cover(post, config, f"{day:%A}, {day.day} {day:%B} {day.year}")]
@@ -450,6 +476,7 @@ def render(post, config, folder):
 
 
 def alt_texts(post):
-    stories = [f"{s['headline']} {s['body']} Why it matters: {s['why_it_matters']}" for s in post["stories"]]
+    stories = [f"{s['headline']} {s['body']} {s.get('code', '')} "
+               f"{s.get('note_title', 'Why it matters')}: {s['why_it_matters']}" for s in post["stories"]]
     return [f"Cover: {post['cover_title']}", *stories,
             "Sources: " + "; ".join(f"{s['source']}, {s['headline']}" for s in post["stories"])]

@@ -8,7 +8,7 @@ import bot
 from instagram import Instagram, InstagramError
 from news import parse_feed, recent_headlines
 from render import NARROW, TEMPLATES, font, place, render
-from writer import Draft, build_post, write
+from writer import Draft, Lesson, build_lesson, build_post, instructions, lesson_instructions, write
 
 CONFIG = {**bot.CONFIG, "stories_per_post": 5}
 ITEMS = [{"source": "S", "title": f"t{n}", "summary": "x", "link": f"https://e.com/{n}", "age_hours": 1}
@@ -222,12 +222,12 @@ def test_evening_avoids_the_waiting_morning_draft(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(bot, "today", lambda: "2026-12-17")
     monkeypatch.setattr(bot, "edition", lambda: "evening")
-    monkeypatch.setattr(bot, "collect", lambda config, skip: skip)
+    monkeypatch.setattr(bot, "collect", lambda config, skip, belongs: skip)
     run("init", "--quiet", "--bare", "remote.git")
     run("init", "--quiet", "-b", "main")
     run("remote", "add", "origin", "remote.git")
     run("commit", "--quiet", "--allow-empty", "-m", "start")
-    for name in ("2026-12-16-evening", "2026-12-17-morning", "2026-12-17-evening"):
+    for name in ("2026-12-16-evening", "2026-12-17-morning", "2026-12-17-circuits", "2026-12-17-evening"):
         run("switch", "--quiet", "-c", f"draft/{name}-101500", "main")
         bot.save(bot.Path("posts", name, "post.json"), {"stories": [{"headline": f"{name} é", "link": name}]})
         run("add", "posts")
@@ -259,3 +259,97 @@ def test_bad_collaborators_stop_before_anything_is_sent(names):
     with pytest.raises(InstagramError, match="collaborators"):
         client(session).publish(["u1"], ["a1"], "cap", True, names)
     assert not session.calls
+
+
+CIRCUITS = bot.settings("circuits")
+
+
+def lesson(count=4, **over):
+    step = {"headline": "Blink without delay", "body": "Use a timer.", "code": "", "remember": "It wraps.",
+            "source_name": "Wikipedia", "source_url": "https://en.wikipedia.org/wiki/CMOS", **over}
+    return Lesson(cover_title="Cover", caption="Hello.", steps=[step] * count)
+
+
+def test_circuits_page_has_its_own_account_and_shares_the_rest():
+    assert CIRCUITS["handle"] == "@gr.tech.circuits" and bot.CONFIG["handle"] == "@gr.techupdates"
+    assert CIRCUITS["api_version"] == bot.CONFIG["api_version"]
+    assert bot.page_of("2026-12-28-circuits") == "circuits"
+    assert bot.page_of("2026-12-28-morning") is None and bot.page_of("2026-12-16") is None
+
+
+def test_news_and_lessons_alternate_and_every_topic_comes_up():
+    days = [f"2027-01-{n:02}" for n in range(1, 31)]
+    topics = [bot.lesson_topic(d, "circuits") for d in days]
+    assert all(bool(a) != bool(b) for a, b in zip(topics, topics[1:]))
+    assert set(filter(None, topics)) == set(CIRCUITS["lesson_topics"])
+    assert not any(bot.lesson_topic(d, None) for d in days)
+
+
+def test_instructions_are_complete():
+    for text in (instructions(bot.CONFIG), instructions(CIRCUITS), lesson_instructions(CIRCUITS, "PCB design tips")):
+        assert "{" not in text and "  " not in text.replace("\n  ", "\n")
+
+
+@pytest.mark.parametrize("bad", [{"count": 3}, {"source_url": "https://example.com/x"},
+                                 {"source_url": "http://en.wikipedia.org/wiki/CMOS"},
+                                 {"code": "x" * 39}, {"code": "x\n" * 7}, {"code": "\tx"}])
+def test_bad_lessons_are_refused(bad):
+    with pytest.raises(SystemExit):
+        build_lesson(lesson(**bad), CIRCUITS)
+
+
+def test_longest_lesson_with_code_fits(tmp_path):
+    words = "considerable performance improvements "
+    content = build_lesson(lesson(headline=(words * 9)[:40], body=(words * 9)[:120], remember=(words * 9)[:130],
+                                  code="\n".join(["x" * 38] * 6)), CIRCUITS)
+    post = {"date": "2026-12-29", "edition": "circuits", "tag": "learn", "template": "white", **content}
+    assert len(render(post, CIRCUITS, tmp_path)) == 6
+    with pytest.raises(ValueError, match="white template"):
+        render({**post, "template": "cards"}, CIRCUITS, tmp_path)
+
+
+def test_posts_go_to_their_own_account(monkeypatch, tmp_path):
+    used = []
+
+    class Fake:
+        def __init__(self, token, version, handle):
+            used.append(handle)
+
+        def publish(self, *args):
+            return {"id": "1"}
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("INSTAGRAM_TOKEN", "t")
+    monkeypatch.setattr(bot, "Instagram", Fake)
+    for name in ("2026-12-28-circuits", "2026-12-28-evening"):
+        # A handle edited into the draft must not redirect the post.
+        bot.save(bot.Path("posts", name, "post.json"),
+                 {"cover_title": "c", "caption": "c", "stories": [], "handle": "@someone.else"})
+        bot.publish(name, "https://e.com")
+    assert used == ["@gr.tech.circuits", "@gr.techupdates"]
+
+
+def test_reading_stays_on_the_reference_sites(monkeypatch):
+    class Redirect:
+        is_redirect, headers = True, {"location": "https://evil.example/x"}
+
+    asked = []
+    monkeypatch.setattr(bot.requests, "get", lambda address, **_: asked.append(address) or Redirect)
+    for address in ("https://evil.example/", "http://en.wikipedia.org/", "https://en.wikipedia.org@evil.example/"):
+        with pytest.raises(SystemExit):
+            bot.read(address)
+    assert not asked
+    with pytest.raises(SystemExit):
+        bot.read("https://en.wikipedia.org/wiki/CMOS")
+    assert asked == ["https://en.wikipedia.org/wiki/CMOS"]
+
+
+def test_only_one_run_uses_git_at_a_time(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(bot.time, "sleep", lambda _: None)
+    with bot.alone():
+        with pytest.raises(SystemExit, match="Another draft"):
+            with bot.alone():
+                pass
+    with bot.alone():
+        pass
