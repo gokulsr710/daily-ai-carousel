@@ -167,6 +167,7 @@ async function showPost(pull) {
       try {
         const record = JSON.parse(decode((await github(`/contents/published/${name}.json`)).content));
         say(status, "Posted to Instagram. ");
+        effects.burst(innerWidth / 2, innerHeight * .6, 70);
         if (/^https:\/\/www\.instagram\.com\//.test(record.permalink || "")) {
           const link = document.createElement("a");
           Object.assign(link, { href: record.permalink, textContent: "Open the post", target: "_blank", rel: "noopener noreferrer" });
@@ -226,6 +227,35 @@ async function showPost(pull) {
   return card;
 }
 
+// With nothing to approve, shows the newest published post as if it were in the feed.
+let swiping = 0;
+async function showLast() {
+  const feed = $(".feed"), reel = $(".reel", feed);
+  effects.float(feed);
+  if (reel.children.length) return;
+  // The bot records each post in a commit, newest first.
+  const records = await github("/commits?path=published&per_page=10");
+  const name = records.map((r) => r.commit.message.match(/^Published (\d{4}-\d{2}-\d{2}(?:-[a-z]+)?)$/m)?.[1]).find(Boolean);
+  if (!name) return;
+  const post = JSON.parse(decode((await github(`/contents/posts/${name}/post.json`)).content));
+  const { date, title } = describe(name);
+  $(".who span", feed).textContent = String(post.handle || "").replace("@", "");
+  $("#last").textContent = `You're all caught up. This is your last post: ${title}, ${date}.`;
+  const slides = Array.from({ length: post.stories.length + 2 }, (_, n) => {
+    const image = new Image();
+    image.alt = "";
+    image.src = `https://raw.githubusercontent.com/${REPO}/main/posts/${name}/${n + 1}.jpg`;
+    return image;
+  });
+  reel.replaceChildren(...slides);
+  let now = 0;
+  clearInterval(swiping);
+  swiping = setInterval(() => {
+    now = (now + 1) % slides.length;
+    slides.forEach((s) => { s.style.transform = `translateX(${-100 * now}%)`; });
+  }, 2600);
+}
+
 async function load() {
   const message = $("#message"), list = $("#posts");
   const connected = Boolean(key());
@@ -245,6 +275,7 @@ async function load() {
     say(message, "");
     headline();
     $("#blank").hidden = cards.length > 0;
+    if (!cards.length) showLast().catch(() => {});  // Only decoration, so a failure changes nothing.
   } catch (error) {
     say(message, error.message, true);
     if (error.code === 401) {
@@ -263,6 +294,13 @@ $("#sign-in").addEventListener("submit", (event) => {
   key($("#token").value.trim());
   $("#token").value = "";
   load();
+});
+$(".feed").addEventListener("click", (event) => {
+  const feed = event.currentTarget, box = $(".reel", feed).getBoundingClientRect();
+  feed.classList.remove("liked");
+  void feed.offsetWidth;  // Restarts the heart when tapped again.
+  feed.classList.add("liked");
+  effects.burst(box.left + box.width / 2, box.top + box.height / 2);
 });
 $("#refresh").addEventListener("click", load);
 $("#sign-out").addEventListener("click", () => { key(""); load(); });

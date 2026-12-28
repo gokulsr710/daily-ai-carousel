@@ -72,11 +72,24 @@ button:disabled { opacity: .5; }
 footer { padding: 12px var(--edge) 20px; }
 #sign-out { width: 100%; background: transparent; color: var(--soft); font-size: 14px; }
 
-/* Nothing waiting: an empty track. */
-.blank { flex: 1; display: flex; flex-direction: column; margin: 8px var(--edge) 0; }
-.blank svg { flex: 1; width: 100%; min-height: 260px; max-height: 440px; margin: 12px 0; fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
-.blank .hot { stroke: #ff3b26; }
-.blank circle { fill: #ff3b26; stroke: rgb(255 59 38 / .3); stroke-width: 10; }
+/* Nothing waiting: the last post, as if it were live in the feed. */
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
+.blank { flex: 1; display: flex; flex-direction: column; margin: 20px var(--edge) 0; }
+.feed { position: relative; align-self: center; width: min(60%, 280px); margin: auto auto 22px; padding: 0; background: var(--black); text-align: left; box-shadow: 0 24px 50px -18px #000; animation: drift 7s ease-in-out infinite; }
+.feed:active:not(:disabled) { filter: none; }
+.who { display: flex; align-items: center; gap: 8px; padding: 9px 10px; font-size: 13px; min-height: 42px; }
+.who i { width: 24px; height: 24px; border: 2px solid #ff3b26; border-radius: 50%; background: url(icon.png) center / 150%; }
+.reel { display: flex; overflow: hidden; aspect-ratio: 4 / 5; background: #f9f9f9; }
+.reel img { flex: 0 0 100%; width: 100%; height: 100%; transition: transform .55s cubic-bezier(.3, 0, .1, 1); }
+.icons { display: flex; gap: 14px; padding: 10px; }
+.icons svg { width: 22px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linejoin: round; }
+.icons .heart { transition: fill .15s, stroke .15s; }
+.liked .heart { fill: #ff3b26; stroke: #ff3b26; animation: beat .4s; }
+.pop { position: absolute; left: 50%; top: 46%; width: 44%; margin: -22% 0 0 -22%; fill: #ff3b26; opacity: 0; filter: drop-shadow(0 8px 14px rgb(0 0 0 / .35)); }
+.liked .pop { animation: pop .9s ease-out; }
+@keyframes drift { 0%, 100% { transform: perspective(700px) rotateY(-9deg) rotateX(3deg); } 50% { transform: perspective(700px) rotateY(9deg) rotateX(-3deg) translateY(-8px); } }
+@keyframes beat { 40% { transform: scale(1.45); } }
+@keyframes pop { 0% { opacity: 0; transform: scale(.2) rotate(-14deg); } 22% { opacity: 1; transform: scale(1.2) rotate(-8deg); } 36% { transform: scale(1) rotate(-8deg); } 72% { opacity: 1; transform: scale(1) rotate(-8deg); } 100% { opacity: 0; transform: scale(1.1) translateY(-40px) rotate(-8deg); } }
 .blank dl { margin: 0; padding: 14px 16px; background: var(--panel); }
 .blank dl div { display: flex; justify-content: space-between; padding: 5px 0; }
 .blank dt { color: var(--soft); }

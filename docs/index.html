@@ -34,18 +34,22 @@
   <div id="posts"></div>
 
   <section id="blank" class="blank" hidden>
-    <svg viewBox="0 0 300 330" aria-hidden="true">
-      <path d="M62 262 L40 196 Q34 170 58 158 L104 136 Q124 126 118 102 L108 62 Q104 24 144 22 L210 28 Q250 34 246 74 L238 116 Q234 138 254 152 Q282 172 264 200 L232 240 Q216 260 190 248 L156 230 Q134 220 124 244 L112 282 Q96 312 74 290 Z"/>
-      <path class="hot" d="M118 102 L108 62 Q104 24 144 22 L210 28"/>
-      <path class="hot" d="M264 200 L232 240 Q216 260 190 248"/>
-      <circle cx="210" cy="28" r="7"/>
-    </svg>
+    <button class="feed" aria-label="Like your last post">
+      <span class="who"><i></i><span></span></span>
+      <span class="reel"></span>
+      <svg class="pop" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15.5 2 12 2 8.2 2 5.3 4.2 3 7 3c2 0 3.8 1.1 5 3 1.2-1.9 3-3 5-3 2.8 0 5 2.3 5 5.2 0 3.8-3 7.3-10 12.800z"/></svg>
+      <span class="icons" aria-hidden="true">
+        <svg class="heart" viewBox="0 0 24 24"><path d="M12 21C5 15.5 2 12 2 8.2 2 5.3 4.2 3 7 3c2 0 3.8 1.1 5 3 1.2-1.9 3-3 5-3 2.8 0 5 2.3 5 5.2 0 3.8-3 7.3-10 12.800z"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M21 11.500a8.5 8.5 0 0 1-12.6 7.400L3 20.500l1.7-5A8.5 8.5 0 1 1 21 11.500z"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>
+      </span>
+    </button>
     <dl>
       <div><dt>Morning tech news</dt><dd>about 8 am</dd></div>
       <div><dt>Circuits</dt><dd>about 12:30 pm</dd></div>
       <div><dt>Evening tech news</dt><dd>about 6 pm</dd></div>
     </dl>
-    <p>You're all caught up. New drafts arrive at these times.</p>
+    <p id="last">You're all caught up. New drafts arrive at these times.</p>
   </section>
 </main>
 <footer><button id="sign-out" hidden>Remove access key from this phone</button></footer>
@@ -89,6 +93,8 @@
     <button class="primary" value="yes"></button>
   </div>
 </dialog>
+<canvas id="sky" aria-hidden="true"></canvas>
+<script src="effects.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
