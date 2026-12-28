@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-28",
+  "edition": "morning",
+  "handle": "@gr.techupdates",
+  "template": "white",
+  "cover_title": "Axis Bank reports a cyber incident, says services still work",
+  "stories": [
+    {
+      "headline": "Axis Bank reports a cyber incident, says services are unaffected",
+      "body": "Axis Bank says its operations, digital banking and payments are still working normally. Several Indian lenders have been reporting cybersecurity incidents, attempted break-ins and suspicious activity.",
+      "why_it_matters": "With several banks on alert, customers may want to keep a closer eye on their accounts.",
+      "source": "Firstpost",
+      "link": "https://www.firstpost.com/business/axis-bank-cyber-incident-wave-cyberattacks-indian-banks-14069386.html"
+    },
+    {
+      "headline": "US chip export curbs on China become law without Trump's signature",
+      "body": "The bipartisan bill tightens limits on sending advanced chips to China. Trump refused to sign it but let it become law, after warning Republicans it could trigger World War 3 and make an attack on Taiwan inevitable.",
+      "why_it_matters": "Tighter limits could make it harder for China to get the advanced chips that modern technology relies on.",
+      "source": "Firstpost",
+      "link": "https://www.firstpost.com/tech/donald-trump-warns-chip-export-bill-could-trigger-world-war-3-14069377.html"
+    },
+    {
+      "headline": "Google limits Gemini to stop it being used to break encryption",
+      "body": "Google is adding safeguards to its latest Gemini AI models so they can't be used to undermine widely used encryption systems. The move comes amid growing concern about AI-assisted cyber threats.",
+      "why_it_matters": "Encryption helps keep private data safe online, so weakening it could put many people at risk.",
+      "source": "Firstpost",
+      "link": "https://www.firstpost.com/tech/google-restricts-gemini-ai-models-to-prevent-misuse-in-breaking-internet-encryption-14069382.html"
+    }
+  ],
+  "caption": "Axis Bank has reported a cyber incident but says its digital banking and payments are unaffected. Also today: new US limits on chip exports to China become law, and Google puts guardrails on Gemini to protect encryption. Have you changed how you protect your bank account lately?\n\nSources: Firstpost\n\n#technews #technology #gadgets #AI"
+}
