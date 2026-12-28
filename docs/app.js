@@ -63,10 +63,20 @@ function ask(text, yes) {
   return new Promise((done) => dialog.addEventListener("close", () => done(dialog.returnValue === "yes"), { once: true }));
 }
 
-function title(name) {
+const NAMES = { morning: "Morning tech news", evening: "Evening tech news", circuits: "Circuits" };
+
+function describe(name) {
   const [, day, edition] = name.match(/^(\d{4}-\d{2}-\d{2})-?([a-z]*)$/);
-  const date = new Date(`${day}T12:00:00`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
-  return edition ? `${date}, ${edition}` : date;
+  const date = new Date(`${day}T12:00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  return { date, title: NAMES[edition] || edition || "Post" };
+}
+
+// Says how many posts still need a decision.
+function headline() {
+  const left = document.querySelectorAll("#posts article:not(.done)").length;
+  const dim = document.createElement("span");
+  dim.textContent = left ? ` ${left === 1 ? "post" : "posts"}` : " waiting";
+  $("#headline").replaceChildren(String(left), dim);
 }
 
 async function showPost(pull) {
@@ -80,16 +90,27 @@ async function showPost(pull) {
   const card = $("#post").content.firstElementChild.cloneNode(true);
   const caption = $(".caption", card), people = $(".collaborators", card), status = $(".status", card);
   const buttons = card.querySelectorAll("button");
-  $("h2", card).textContent = title(name);
+  const { date, title } = describe(name);
+  $("h2", card).textContent = title;
   const account = /^@[A-Za-z0-9._]{1,30}$/.test(post.handle || "") ? post.handle : "Instagram";
   $(".account", card).textContent = account;
+  $(".date", card).textContent = date;
+  const slides = $(".slides", card), dots = $(".dots", card);
   for (let n = 1; n <= post.stories.length + 2; n++) {
     const image = new Image();
     image.loading = n > 2 ? "lazy" : "eager";
     image.alt = n === 1 ? `Cover: ${post.cover_title}` : post.stories[n - 2]?.headline || "Sources";
     image.src = `https://raw.githubusercontent.com/${REPO}/${head}/posts/${name}/${n}.jpg`;
-    $(".slides", card).append(image);
+    slides.append(image);
+    dots.append(document.createElement("i"));
   }
+  const mark = () => {
+    const step = slides.children[1].offsetLeft - slides.children[0].offsetLeft;
+    const now = step ? Math.round(slides.scrollLeft / step) : 0;
+    [...dots.children].forEach((dot, n) => { dot.className = n === now ? "on" : n < now ? "past" : ""; });
+  };
+  slides.addEventListener("scroll", mark, { passive: true });
+  dots.firstElementChild.className = "on";
   for (const story of post.stories) {
     const link = document.createElement("a"), item = document.createElement("li");
     if (/^https?:\/\//.test(story.link)) link.href = story.link;
@@ -99,9 +120,17 @@ async function showPost(pull) {
   }
   caption.value = post.caption;
   people.value = (post.collaborators || []).join(", ");
-  const count = () => { $(".count", card).textContent = `${[...caption.value].length} / ${CAPTION_LIMIT}`; };
-  caption.addEventListener("input", count);
-  count();
+  const typedPeople = () => people.value.toLowerCase().split(/[\s,@]+/).filter(Boolean).join();
+  const edited = () => caption.value.trim() !== post.caption.trim() || typedPeople() !== (post.collaborators || []).join();
+  function refresh() {
+    const length = [...caption.value].length, tags = (caption.value.match(/#[\p{L}\p{N}_]+/gu) || []).length;
+    $(".count", card).textContent = `${tags || "No"} ${tags === 1 ? "hashtag" : "hashtags"}, ${length} of ${CAPTION_LIMIT}`;
+    $(".count", card).classList.toggle("error", !tags || length > CAPTION_LIMIT);
+    $(".save", card).hidden = !edited();
+  }
+  caption.addEventListener("input", refresh);
+  people.addEventListener("input", refresh);
+  refresh();
 
   // Writes the caption and collaborators to the draft, if they changed.
   async function save() {
@@ -160,14 +189,18 @@ async function showPost(pull) {
     } catch (error) {
       say(status, error.message, true);
     }
-    if (finished) $(".actions", card).hidden = true;
-    else fields.forEach((f) => { f.disabled = false; });
+    if (finished) {
+      $(".actions", card).hidden = true;
+      card.classList.add("done");
+      headline();
+    } else fields.forEach((f) => { f.disabled = false; });
     return finished;
   }
 
   $(".save", card).addEventListener("click", () => run(async () => {
     say(status, "Saving…");
     say(status, await save() ? "Changes saved." : "Nothing to save.");
+    refresh();
   }));
 
   $(".approve", card).addEventListener("click", async () => {
@@ -199,6 +232,8 @@ async function load() {
   $("#sign-in").hidden = connected;
   $("#refresh").hidden = $("#sign-out").hidden = !connected;
   list.replaceChildren();
+  $("#blank").hidden = true;
+  $("#headline").textContent = "Approvals";
   say(message, "");
   if (!connected) return;
   say(message, "Loading…");
@@ -207,12 +242,15 @@ async function load() {
       p.head.repo?.full_name === REPO && /^draft\/\d{4}-\d{2}-\d{2}-/.test(p.head.ref));
     const cards = await Promise.all(pulls.map(showPost));
     list.replaceChildren(...cards);
-    say(message, cards.length ? "" : "Nothing is waiting for approval.");
+    say(message, "");
+    headline();
+    $("#blank").hidden = cards.length > 0;
   } catch (error) {
     say(message, error.message, true);
     if (error.code === 401) {
       key("");
       $("#sign-in").hidden = false;
+      $("#refresh").hidden = $("#sign-out").hidden = true;
     }
   }
 }

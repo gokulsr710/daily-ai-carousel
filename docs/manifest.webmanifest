@@ -1,3 +1,3 @@
 {"name": "Post approvals", "short_name": "Approvals", "start_url": "./", "display": "standalone",
- "background_color": "#121110", "theme_color": "#121110",
+ "background_color": "#161719", "theme_color": "#161719",
  "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}

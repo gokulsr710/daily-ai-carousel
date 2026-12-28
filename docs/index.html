@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#121110">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; manifest-src 'self'; img-src 'self' https://raw.githubusercontent.com; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#5c6771">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; manifest-src 'self'; img-src 'self' https://raw.githubusercontent.com; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
 <title>Post approvals</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.png">
@@ -15,42 +15,69 @@
 </head>
 <body>
 <header>
-  <h1>Post approvals</h1>
-  <button id="refresh" class="quiet" hidden>Refresh</button>
+  <p>Post approvals</p>
+  <button id="refresh" aria-label="Refresh" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v5h-5M19.5 10A8 8 0 1 0 20 14"/></svg></button>
 </header>
 <main>
+  <h1 id="headline">Approvals</h1>
   <p id="message" role="status" hidden></p>
 
-  <form id="sign-in" hidden>
+  <form id="sign-in" class="sheet" hidden>
     <h2>Connect to GitHub</h2>
     <p>Paste the access key you made for this project. It is saved only in this browser and sent only to GitHub.</p>
-    <label for="token">Access key</label>
-    <input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+    <label><span class="name">Access key</span>
+      <input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+    </label>
     <button class="primary">Connect</button>
   </form>
 
   <div id="posts"></div>
+
+  <section id="blank" class="blank" hidden>
+    <svg viewBox="0 0 300 330" aria-hidden="true">
+      <path d="M62 262 L40 196 Q34 170 58 158 L104 136 Q124 126 118 102 L108 62 Q104 24 144 22 L210 28 Q250 34 246 74 L238 116 Q234 138 254 152 Q282 172 264 200 L232 240 Q216 260 190 248 L156 230 Q134 220 124 244 L112 282 Q96 312 74 290 Z"/>
+      <path class="hot" d="M118 102 L108 62 Q104 24 144 22 L210 28"/>
+      <path class="hot" d="M264 200 L232 240 Q216 260 190 248"/>
+      <circle cx="210" cy="28" r="7"/>
+    </svg>
+    <dl>
+      <div><dt>Morning tech news</dt><dd>about 8 am</dd></div>
+      <div><dt>Circuits</dt><dd>about 12:30 pm</dd></div>
+      <div><dt>Evening tech news</dt><dd>about 6 pm</dd></div>
+    </dl>
+    <p>You're all caught up. New drafts arrive at these times.</p>
+  </section>
 </main>
-<footer><button id="sign-out" class="quiet" hidden>Remove access key from this phone</button></footer>
+<footer><button id="sign-out" hidden>Remove access key from this phone</button></footer>
 
 <template id="post">
   <article>
-    <h2></h2>
-    <p class="account"></p>
-    <div class="slides" tabindex="0" aria-label="Slides, swipe sideways"></div>
-    <label>Caption <span class="count"></span>
-      <textarea class="caption" rows="9"></textarea>
-    </label>
-    <label>Collaborators
-      <input class="collaborators" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="name1, name2">
-    </label>
-    <p class="hint">Up to 3 Instagram usernames, separated by commas. Instagram sends each one an invite.</p>
-    <details><summary>Check the sources</summary><ul></ul></details>
-    <p class="status" role="status"></p>
-    <div class="actions">
-      <button class="primary approve">Post to Instagram</button>
-      <button class="save">Save changes</button>
-      <button class="skip">Skip this post</button>
+    <div class="stage">
+      <div class="driver">
+        <h2></h2>
+        <p class="date"></p>
+        <p class="account"></p>
+      </div>
+      <div class="slides" tabindex="0" role="group" aria-label="Slides, swipe sideways"></div>
+      <div class="dots" aria-hidden="true"></div>
+    </div>
+    <div class="sheet">
+      <label><span class="name">Caption <span class="count"></span></span>
+        <textarea class="caption" rows="9"></textarea>
+      </label>
+      <label><span class="name">Collaborators</span>
+        <input class="collaborators" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="name1, name2">
+      </label>
+      <p class="hint">Up to 3 Instagram usernames, separated by commas. Instagram sends each one an invite.</p>
+      <details class="sources"><summary>Check the sources</summary><ul></ul></details>
+      <div class="bar">
+        <p class="status" role="status"></p>
+        <div class="actions">
+          <button class="save" hidden>Save changes for later</button>
+          <button class="skip">Skip</button>
+          <button class="primary approve">Post to Instagram</button>
+        </div>
+      </div>
     </div>
   </article>
 </template>
@@ -58,8 +85,8 @@
 <dialog id="confirm">
   <p></p>
   <div class="actions">
-    <button class="primary" value="yes"></button>
     <button value="no">Cancel</button>
+    <button class="primary" value="yes"></button>
   </div>
 </dialog>
 <script src="app.js"></script>
